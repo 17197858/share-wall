@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>歸宿｜分享你的空間</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* 色彩取自台灣室內常見的材質：水泥粉光牆、鐵件、青苔，點綴用酒紅 */
+  :root {
+    --wall:#E4E5DF;      /* 水泥牆 */
+    --plaster:#F3F3EE;   /* 粉光 */
+    --ph:#D5D8CF;        /* 圖片載入前的底色 */
+    --ink:#1F2421;       /* 鐵件 */
+    --muted:#5C645E;
+    --line:#C9CCC3;
+    --moss:#4F5F46;      /* 青苔：主要按鈕 */
+    --moss-ink:#F3F3EE;
+    --wine:#9B2D3A;      /* 愛心 */
+    --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --wall:#161A17; --plaster:#1E2420; --ph:#262D28; --ink:#E9EAE4; --muted:#A1A9A2; --line:#323A34; --moss:#A9BC98; --moss-ink:#161A17; --wine:#E07A87; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--wall); color:var(--ink); font:16px/1.7 var(--sans); -webkit-font-smoothing:antialiased; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--moss); outline-offset:3px; }
+  .hidden { display:none !important; }
+
+  /* ---------- 頂部 ---------- */
+  .top-bar { position:sticky; top:0; z-index:5; background:var(--wall); border-bottom:1px solid var(--line); }
+  .bar { max-width:1080px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:12px; }
+  .brand { font:700 26px/1 var(--serif); letter-spacing:.14em; flex:1; color:var(--ink); text-decoration:none; }
+  #nav { display:flex; align-items:center; gap:6px; }
+  .who { color:var(--muted); font-size:14px; margin:0 4px 0 10px; max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .btn { border:1px solid transparent; border-radius:2px; padding:9px 20px; background:none; line-height:1.4; }
+  .btn.solid { background:var(--moss); color:var(--moss-ink); }
+  .btn.solid:hover { filter:brightness(1.08); }
+  .btn.line { border-color:var(--ink); }
+  .btn.line:hover { background:var(--ink); color:var(--wall); }
+  .btn.text { padding-left:10px; padding-right:10px; color:var(--muted); }
+  .btn.text:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+  .btn:disabled { opacity:.45; cursor:default; }
+
+  main { max-width:1080px; margin:0 auto; padding:0 24px 72px; }
+
+  /* ---------- 開場 ---------- */
+  .hero { padding:64px 0 52px; }
+  .hero h1 { margin:0; font:600 clamp(30px,5.4vw,54px)/1.32 var(--serif); letter-spacing:.02em; max-width:14em; }
+  .hero p { margin:20px 0 0; max-width:30em; color:var(--muted); }
+  #banner { margin-top:28px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+  /* ---------- 區塊標題 ---------- */
+  .sechead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:26px; }
+  .sechead h2 { margin:0; font:700 22px/1.4 var(--serif); letter-spacing:.06em; }
+  .tabs button { background:none; border:0; padding:4px 2px; margin-left:20px; color:var(--muted); font-size:15px; }
+  .tabs button:hover { color:var(--ink); }
+  .tabs button[aria-pressed="true"] { color:var(--ink); box-shadow:inset 0 -2px 0 var(--moss); }
+
+  /* ---------- 一則貼文：每則都是同樣大小的卡片 ---------- */
+  .item { display:flex; flex-direction:column; background:var(--plaster); border-radius:4px; overflow:hidden; }
+  .media { position:relative; overflow:hidden; flex:none; aspect-ratio:4/3; background:var(--ph); cursor:zoom-in; }
+  .media.vid { cursor:auto; background:#0f1210; }
+  .media img, .media video { display:block; width:100%; height:100%; object-fit:cover; }
+  .media video { object-fit:contain; }
+  .media img { opacity:0; transition:opacity .45s ease; }
+  .media img.in { opacity:1; }
+  .tag { position:absolute; left:0; bottom:14px; background:var(--plaster); color:var(--ink); font:700 14px/1 var(--serif); letter-spacing:.12em; padding:8px 12px 8px 14px; }
+  .media.vid .tag { bottom:auto; top:14px; }
+  .media.mv video { pointer-events:none; }
+  .count { position:absolute; right:10px; top:10px; background:rgba(15,18,16,.72); color:#fff; font-size:12px; line-height:1; padding:6px 10px; border-radius:999px; pointer-events:none; }
+  .info { flex:1; display:flex; flex-direction:column; padding:14px 18px 8px; }
+  .by { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; }
+  .by .name { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .by .when { color:var(--muted); font-size:13px; flex:none; }
+  .cap { margin:6px 0 8px; min-height:3.5em; font:500 16px/1.75 var(--serif); white-space:pre-wrap; word-break:break-word; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .acts { display:flex; align-items:center; gap:2px; margin:auto 0 0 -8px; }
+  .acts button { display:inline-flex; align-items:center; gap:6px; background:none; border:0; padding:6px 8px; color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; }
+  .acts button:hover { color:var(--ink); }
+  .acts svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .acts .heart.on { color:var(--wine); }
+  .acts .heart.on svg { fill:currentColor; }
+  .acts .del { margin-left:auto; font-size:13px; }
+  .cm { margin:10px 0; font-size:14px; line-height:1.6; word-break:break-word; }
+  .cm.muted { color:var(--muted); }
+  .cm b { font-weight:500; margin-right:8px; }
+  .cm time { color:var(--muted); font-size:12px; margin-left:8px; }
+  .cform { display:flex; gap:10px; align-items:flex-end; margin-top:14px; }
+  /* ---------- 最多人喜歡（三欄）與 所有空間（兩欄）：卡片大小一致、同一排對齊 ---------- */
+  #topSec { margin-bottom:64px; }
+  .feature { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; align-items:stretch; }
+  .wall { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:stretch; }
+  .empty { padding:56px 0; color:var(--muted); }
+  .morewrap { text-align:center; margin-top:48px; }
+  .foot { text-align:center; margin-top:56px; }
+
+  /* ---------- 對話視窗 ---------- */
+  dialog { border:0; border-radius:4px; padding:30px; width:min(92vw,420px); background:var(--plaster); color:var(--ink); }
+  dialog::backdrop { background:rgba(15,18,16,.55); }
+  dialog h2 { margin:0 0 20px; font:700 24px/1.3 var(--serif); letter-spacing:.06em; }
+  .field { margin-bottom:18px; }
+  .field label { display:block; font-size:14px; color:var(--muted); margin-bottom:2px; }
+  input, textarea { font:inherit; color:var(--ink); width:100%; background:transparent; border:0; border-bottom:1px solid var(--muted); border-radius:0; padding:8px 2px; }
+  input:focus-visible, textarea:focus-visible { outline:none; border-bottom-color:var(--moss); box-shadow:0 1px 0 var(--moss); }
+  textarea { border:1px solid var(--line); padding:10px; margin-top:6px; resize:vertical; }
+  input[type=file] { border:0; padding:8px 0; font-size:14px; }
+  input[type=file]::file-selector-button { font:inherit; color:var(--ink); background:none; border:1px solid var(--ink); border-radius:2px; padding:6px 14px; margin-right:12px; cursor:pointer; }
+  .picks { display:grid; grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:8px; margin:0 0 8px; }
+  .pick { position:relative; aspect-ratio:1; background:var(--ph); border-radius:2px; overflow:hidden; }
+  .pick img, .pick video { display:block; width:100%; height:100%; object-fit:cover; }
+  .pick button { position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; padding:0; background:rgba(15,18,16,.7); color:#fff; font-size:15px; line-height:1; }
+  .pickinfo { font-size:13px; color:var(--muted); margin-bottom:12px; min-height:1.4em; }
+  .msg { min-height:1.6em; font-size:14px; color:var(--wine); }
+  .msg.ok { color:var(--moss); }
+  .dlgbtns { display:flex; gap:8px; justify-content:flex-end; align-items:center; margin-top:10px; }
+  .dlgbtns .btn.text:first-child { margin-right:auto; padding-left:0; }
+  #lb { background:transparent; padding:0; width:auto; max-width:96vw; max-height:96vh; overflow:visible; color:#f3f3ee; }
+  #lb::backdrop { background:rgba(15,18,16,.92); }
+  #lb figure { margin:0 auto; width:fit-content; max-width:96vw; }
+  .lbstage { position:relative; }
+  #lbMedia { display:flex; justify-content:center; }
+  #lb img, #lb video { display:block; max-width:96vw; max-height:76vh; border-radius:2px; background:#000; }
+  .lbnav, #lbClose { position:absolute; width:44px; height:44px; border-radius:50%; border:0; background:rgba(15,18,16,.62); color:#f3f3ee; font-size:26px; line-height:1; display:grid; place-items:center; padding:0; }
+  .lbnav:hover, #lbClose:hover { background:rgba(15,18,16,.85); }
+  .lbnav { top:50%; transform:translateY(-50%); } #lbPrev { left:10px; } #lbNext { right:10px; }
+  #lbClose { top:10px; right:10px; font-size:20px; z-index:2; }
+  #lb figcaption { margin:14px 0 0; max-width:100%; font:500 17px/1.75 var(--serif); white-space:pre-wrap; }
+  #lb .lbby { display:flex; justify-content:space-between; font:14px var(--sans); opacity:.75; margin-bottom:2px; }
+  #clist { max-height:48vh; overflow:auto; }
+
+  #setup { background:var(--plaster); padding:22px; margin:32px 0; border-radius:4px; }
+  #setup p { color:var(--muted); margin:6px 0 16px; }
+
+  @media (max-width:700px) {
+    .bar { padding:10px 16px; } main { padding:0 16px 56px; }
+    .brand { font-size:23px; }
+    .hero { padding:36px 0 36px; }
+    .who { display:none; }
+    .btn { padding:8px 14px; }
+    .sechead { margin-bottom:20px; } .tabs button { margin-left:14px; }
+    .feature, .wall { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    #topSec { margin-bottom:48px; }
+    .info { padding:10px 12px 4px; }
+    .cap { font-size:14px; margin:4px 0 6px; }
+    .by .when { display:none; }
+    .acts button { padding:6px 6px; }
+    .tag { font-size:12px; padding:6px 10px; bottom:10px; } .media.vid .tag { top:10px; }
+  }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header class="top-bar"><div class="bar">
+  <a class="brand" href="./">歸宿</a>
+  <span id="nav"></span>
+</div></header>
+
+<main>
+  <section class="hero">
+    <h1>把歸宿拍下來，<br>也看看別人的歸宿~</h1>
+    <p>林泉、山莊、221B，或剛完成的裝修，都可以在這裡分享照片和影片，也能對喜歡的空間按愛心、留言。</p>
+    <div id="banner" class="hidden">
+      <button class="btn solid" id="bannerBtn">註冊並分享</button>
+      <button class="btn text" id="bannerLogin">已有帳號，登入</button>
+    </div>
+  </section>
+
+  <form id="setup" class="hidden">
+    <b>第一次使用：請連接你的 Supabase</b>
+    <p>把 Supabase 的網址和金鑰複製貼進來。整行貼也可以（例如 NEXT_PUBLIC_SUPABASE_URL=https://...），會自動去掉前面的名稱。</p>
+    <div class="field"><label>Project URL（https:// 開頭、.supabase.co 結尾）</label><input id="cfgUrl" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off"></div>
+    <div class="field"><label>Publishable key 金鑰（sb_publishable_ 或 eyJ 開頭的一長串）</label><input id="cfgKey" placeholder="sb_publishable_..." autocomplete="off"></div>
+    <div id="cfgMsg" class="msg"></div>
+    <button class="btn solid">儲存並開始</button>
+  </form>
+
+  <section id="topSec" class="hidden">
+    <div class="sechead"><h2>最多人喜歡</h2></div>
+    <div id="top" class="feature"></div>
+  </section>
+
+  <section id="allSec">
+    <div class="sechead">
+      <h2>所有作品</h2>
+      <div class="tabs" id="sortbar">
+        <button data-s="new" aria-pressed="true">最新</button><button data-s="likes" aria-pressed="false">最多愛心</button><button data-s="rand" aria-pressed="false">隨機</button>
+      </div>
+    </div>
+    <div id="feed" class="wall"></div>
+    <div class="empty hidden" id="empty">還沒有人分享空間。上傳第一張照片或影片吧。</div>
+    <div class="morewrap"><button id="more" class="btn line hidden">看更多</button></div>
+  </section>
+
+  <div class="foot"><button id="resetCfg" class="btn text hidden">重設連線設定</button></div>
+</main>
+
+<dialog id="lb">
+  <figure>
+    <div class="lbstage">
+      <button type="button" id="lbClose" aria-label="關閉">✕</button>
+      <button type="button" class="lbnav hidden" id="lbPrev" aria-label="上一個">‹</button>
+      <div id="lbMedia"></div>
+      <button type="button" class="lbnav hidden" id="lbNext" aria-label="下一個">›</button>
+    </div>
+    <figcaption><span class="lbby"><span id="lbBy"></span><span id="lbCount"></span></span><span id="lbText"></span></figcaption>
+  </figure>
+</dialog>
+
+<dialog id="cdlg">
+  <h2>留言</h2>
+  <div id="clist"></div>
+  <form id="cform" class="cform">
+    <input id="cinput" placeholder="留下留言" maxlength="500" aria-label="留言">
+    <button class="btn solid">送出</button>
+  </form>
+  <div class="dlgbtns"><button type="button" class="btn text" id="cclose">關閉</button></div>
+</dialog>
+
+<dialog id="authDlg">
+  <form id="authForm" method="dialog">
+    <h2 id="authTitle">登入</h2>
+    <div class="field" id="nameField"><label>暱稱（別人看到的名字，2–20 字）</label><input id="username" autocomplete="nickname" maxlength="20"></div>
+    <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label>密碼（至少 8 個字元）</label><input id="password" type="password" required minlength="8"></div>
+    <div class="msg" id="authMsg" role="alert"></div>
+    <div class="dlgbtns">
+      <button type="button" class="btn text" id="authSwitch"></button>
+      <button type="button" class="btn text" id="authCancel">取消</button>
+      <button class="btn solid" id="authSubmit">送出</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="upDlg">
+  <form id="upForm" method="dialog">
+    <h2>發布空間</h2>
+    <div class="field"><label>選擇照片或影片（可一次選多個，最多 10 個，每個上限 50 MB）</label><input id="file" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime"></div>
+    <div id="picks" class="picks hidden"></div>
+    <div class="pickinfo" id="pickInfo"></div>
+    <div class="field"><label for="caption">說明</label><textarea id="caption" rows="3" maxlength="1000" placeholder="這是哪個空間？用了什麼材質或家具？"></textarea></div>
+    <div class="msg" id="upMsg" role="status"></div>
+    <div class="dlgbtns">
+      <button type="button" class="btn text" id="upCancel">取消</button>
+      <button class="btn solid" id="upSubmit">發布</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+// ====== 只需要改這兩行（Supabase 後台 → Project Settings → API）======
+const SUPABASE_URL = "https://zenpqwnylwelghvgqork.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KLwflP77cJIPGNEmQVTTOA_iQsq2p4z";
+// ===================================================================
+
+const MAX_BYTES = 50 * 1024 * 1024;
+const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gif", "webp"];
+const $ = id => document.getElementById(id);
+let sb, me = null, mode = "login";
+
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+const CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k === "class" ? n.className = v : k.startsWith("on") ? n.addEventListener(k.slice(2), v) : k.includes("-") ? n.setAttribute(k, v) : n[k] = v;
+  kids.flat().forEach(c => n.append(c));
+  return n;
+}
+const btn = (text, cls, fn) => el("button", { class: "btn " + cls, onclick: fn }, text);
+const fmt = s => new Date(s).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const mediaUrl = path => sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+
+function zh(msg = "") {
+  if (/Invalid login credentials/i.test(msg)) return "Email 或密碼錯誤";
+  if (/already registered/i.test(msg)) return "這個 Email 已經註冊過了";
+  if (/Email not confirmed/i.test(msg)) return "請先到信箱點確認連結再登入";
+  if (/rate limit/i.test(msg)) return "操作太頻繁，請稍後再試";
+  if (/valid email|invalid format/i.test(msg)) return "Email 格式不正確";
+  if (/Failed to fetch|NetworkError/i.test(msg)) return "網路連線失敗";
+  return msg || "發生錯誤";
+}
+
+function setMe(session) {
+  const u = session?.user;
+  me = u ? { id: u.id, username: u.user_metadata?.username || u.email } : null;
+  renderNav();
+}
+
+function openUpload() {
+  $("upMsg").textContent = ""; $("upForm").reset(); picked = []; renderPicks();
+  $("upDlg").showModal();
+}
+
+function renderNav() {
+  const nav = $("nav"); nav.replaceChildren();
+  if (!sb) { $("banner").classList.add("hidden"); return; }
+  if (me) {
+    nav.append(btn("發布空間", "solid", openUpload), el("span", { class: "who" }, me.username), btn("登出", "text", () => sb.auth.signOut()));
+  } else {
+    nav.append(btn("登入", "text", () => openAuth("login")), btn("註冊", "solid", () => openAuth("register")));
+  }
+  $("banner").classList.toggle("hidden", !!me);
+}
+
+function openAuth(m) {
+  mode = m;
+  $("authTitle").textContent = m === "login" ? "登入" : "註冊帳號";
+  $("authSwitch").textContent = m === "login" ? "還沒有帳號？註冊" : "已有帳號？登入";
+  $("nameField").classList.toggle("hidden", m === "login");
+  $("password").autocomplete = m === "login" ? "current-password" : "new-password";
+  $("authMsg").textContent = ""; $("authMsg").classList.remove("ok");
+  if (!$("authDlg").open) $("authDlg").showModal();
+}
+const requireLogin = () => { if (!me) { openAuth("login"); return false; } return true; };
+
+$("bannerBtn").onclick = () => openAuth("register");
+$("bannerLogin").onclick = () => openAuth("login");
+$("authSwitch").onclick = () => openAuth(mode === "login" ? "register" : "login");
+$("authCancel").onclick = () => $("authDlg").close();
+$("upCancel").onclick = () => $("upDlg").close();
+
+
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), password = $("password").value, msg = $("authMsg");
+  $("authSubmit").disabled = true; msg.textContent = ""; msg.classList.remove("ok");
+  try {
+    if (mode === "register") {
+      const username = $("username").value.trim();
+      if (!/^[\w一-鿿-]{2,20}$/.test(username)) throw new Error("暱稱需為 2–20 字（中英文、數字、底線、連字號）");
+      if (password.length < 8) throw new Error("密碼至少 8 個字元");
+      const ok = await sb.rpc("username_available", { name: username });
+      if (ok.error) throw ok.error;
+      if (!ok.data) throw new Error("這個暱稱已被使用");
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+      if (error) throw error;
+      if (!data.session) { msg.classList.add("ok"); msg.textContent = "註冊成功！請到信箱點確認連結後再登入。"; return; }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+    $("authDlg").close(); $("authForm").reset();
+  } catch (err) { msg.textContent = zh(err.message); }
+  finally { $("authSubmit").disabled = false; }
+};
+
+// ---------- 一則貼文 ----------
+// 一則貼文可以有很多張照片和影片。只有一個時 path 是單一檔名；有多個時 path 是 JSON 清單
+const isVideoName = n => /\.(mp4|webm|mov)$/i.test(n);
+const mediaList = p => { try { if (p.path.startsWith("[")) return JSON.parse(p.path); } catch {} return [p.path]; };
+
+// ---------- 放大瀏覽（可左右切換）----------
+let gal = { list: [], i: 0 };
+function showGal() {
+  const name = gal.list[gal.i], url = mediaUrl(name), box = $("lbMedia");
+  box.replaceChildren(isVideoName(name)
+    ? el("video", { src: url, controls: true, playsInline: true })
+    : el("img", { src: url, alt: "" }));
+  const many = gal.list.length > 1;
+  $("lbCount").textContent = many ? `${gal.i + 1} / ${gal.list.length}` : "";
+  $("lbPrev").classList.toggle("hidden", !many); $("lbNext").classList.toggle("hidden", !many);
+}
+function stepGal(d) { gal.i = (gal.i + d + gal.list.length) % gal.list.length; showGal(); }
+function openGallery(p, start = 0) {
+  gal = { list: mediaList(p), i: start };
+  $("lbBy").textContent = p.username; $("lbText").textContent = p.caption;
+  showGal(); $("lb").showModal();
+}
+$("lbPrev").onclick = () => stepGal(-1);
+$("lbNext").onclick = () => stepGal(1);
+$("lbClose").onclick = () => $("lb").close();
+$("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").close(); });
+$("lb").addEventListener("close", () => $("lbMedia").replaceChildren());
+document.addEventListener("keydown", e => {
+  if (!$("lb").open || gal.list.length < 2) return;
+  if (e.key === "ArrowLeft") stepGal(-1); else if (e.key === "ArrowRight") stepGal(1);
+});
+let touchX = null;
+$("lbMedia").addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+$("lbMedia").addEventListener("touchend", e => {
+  if (touchX === null || gal.list.length < 2) return;
+  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if (Math.abs(dx) > 50) stepGal(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+// ---------- 一則貼文 ----------
+function card(p, o = {}) {
+  const list = mediaList(p), multi = list.length > 1, first = list[0], url = mediaUrl(first);
+  const single = !multi && isVideoName(first);   // 只有一支影片：直接在卡片裡播放
+  const media = el("div", { class: "media" + (single ? " vid" : isVideoName(first) ? " mv" : "") });
+  if (single) {
+    media.append(el("video", { src: url, controls: true, preload: "metadata", playsInline: true }));
+  } else {
+    if (isVideoName(first)) media.append(el("video", { src: url + "#t=0.1", muted: true, preload: "metadata", playsInline: true }));
+    else {
+      const img = el("img", { loading: "lazy", alt: p.caption.slice(0, 40) || "空間照片" });
+      img.onload = img.onerror = () => img.classList.add("in");
+      img.src = url;
+      media.append(img);
+    }
+    media.tabIndex = 0; media.setAttribute("role", "button"); media.setAttribute("aria-label", multi ? "查看全部 " + list.length + " 項" : "放大查看");
+    media.onclick = () => openGallery(p, 0);
+    media.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGallery(p, 0); } };
+  }
+  if (multi) media.append(el("span", { class: "count" }, "共 " + list.length + " 項"));
+  if (o.rank) media.append(el("span", { class: "tag" }, ["第一名", "第二名", "第三名"][o.rank - 1]));
+
+  const heart = el("button", { class: "heart" });
+  const setHeart = () => {
+    heart.className = "heart" + (p.liked ? " on" : "");
+    heart.innerHTML = HEART; heart.append(String(p.likes));
+    heart.setAttribute("aria-label", (p.liked ? "收回愛心，目前 " : "按愛心，目前 ") + p.likes);
+  };
+  setHeart();
+  heart.onclick = async () => {
+    if (!requireLogin()) return;
+    heart.disabled = true;
+    const r = p.liked
+      ? await sb.from("likes").delete().match({ post_id: p.id, user_id: me.id })
+      : await sb.from("likes").insert({ post_id: p.id });
+    heart.disabled = false;
+    if (r.error) return alert(zh(r.error.message));
+    p.liked = !p.liked; p.likes += p.liked ? 1 : -1; setHeart();
+  };
+
+  const cbtn = el("button", { class: "cbtn" });
+  const setC = () => { cbtn.innerHTML = CHAT; cbtn.append(String(p.comments)); cbtn.setAttribute("aria-label", "查看留言，目前 " + p.comments); };
+  setC();
+  cbtn.onclick = () => openComments(p, setC);
+
+  const acts = el("div", { class: "acts" }, heart, cbtn);
+  if (me && p.user_id === me.id) {
+    acts.append(el("button", { class: "del", onclick: async () => {
+      if (!confirm("確定刪除這則貼文？")) return;
+      const r = await sb.from("posts").delete().eq("id", p.id);
+      if (r.error) return alert(zh(r.error.message));
+      await sb.storage.from("media").remove(list);
+      reload();
+    } }, "刪除"));
+  }
+  return el("article", { class: "item" }, media,
+    el("div", { class: "info" },
+      el("div", { class: "by" }, el("span", { class: "name" }, p.username), el("span", { class: "when" }, fmt(p.created_at))),
+      el("p", { class: "cap" }, p.caption || ""), acts));
+}
+const commentEl = c => el("div", { class: "cm" }, el("b", {}, c.profiles?.username || "?"), c.text, el("time", {}, fmt(c.created_at)));
+
+// 留言：點留言圖示會開一個視窗，這樣卡片大小不會被撐開
+let curPost = null;
+async function openComments(p, onChange) {
+  curPost = { p, onChange };
+  $("clist").replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
+  $("cinput").value = "";
+  $("cdlg").showModal();
+  const { data, error } = await sb.from("comments").select("id,text,created_at,profiles!comments_user_id_fkey(username)").eq("post_id", p.id).order("id");
+  if (curPost?.p !== p) return;
+  $("clist").replaceChildren();
+  if (error) return $("clist").append(el("div", { class: "cm muted" }, "載入失敗：" + zh(error.message)));
+  if (!data.length) $("clist").append(el("div", { class: "cm muted", id: "cnone" }, "還沒有留言。"));
+  data.forEach(c => $("clist").append(commentEl(c)));
+}
+$("cclose").onclick = () => $("cdlg").close();
+$("cform").onsubmit = async e => {
+  e.preventDefault();
+  if (!me) { $("cdlg").close(); return openAuth("login"); }
+  const text = $("cinput").value.trim(); if (!text || !curPost) return;
+  const { p, onChange } = curPost;
+  const { data, error } = await sb.from("comments").insert({ post_id: p.id, text }).select("id,text,created_at").single();
+  if (error) return alert(zh(error.message));
+  $("cnone")?.remove();
+  $("clist").append(commentEl({ ...data, profiles: { username: me.username } }));
+  $("cinput").value = ""; p.comments++; onChange();
+};
+
+// ---------- 讀取、排序、排版 ----------
+let all = [], order = [], shown = 0, sortMode = "new";
+const PAGE = 12;
+function resetWall() { $("feed").replaceChildren(); }
+function place(p) { $("feed").append(card(p)); }
+
+async function fetchAll() {
+  const { data, error } = await sb.from("posts")
+    .select("id,user_id,caption,path,media_type,created_at,profiles!posts_user_id_fkey(username),likes(count),comments(count)")
+    .order("id", { ascending: false }).limit(300);
+  if (error) { $("empty").textContent = "載入失敗：" + zh(error.message); $("empty").classList.remove("hidden"); return false; }
+  let mine = new Set();
+  if (me && data.length) {
+    const r = await sb.from("likes").select("post_id").eq("user_id", me.id).in("post_id", data.map(p => p.id));
+    mine = new Set((r.data || []).map(x => x.post_id));
+  }
+  all = data.map(row => ({ ...row, username: row.profiles?.username || "?", likes: row.likes[0].count,
+    comments: row.comments[0].count, liked: mine.has(row.id) }));
+  return true;
+}
+
+function render() {
+  $("top").replaceChildren();
+  // 最多人喜歡：愛心前三名（至少 1 個愛心；數量相同時新的在前）
+  const top = all.filter(p => p.likes > 0).sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 3);
+  $("topSec").classList.toggle("hidden", !top.length);
+    top.forEach((p, i) => $("top").append(card(p, { rank: i + 1 })));
+  // 其餘貼文
+  const topIds = new Set(top.map(p => p.id));
+  order = all.filter(p => !topIds.has(p.id));
+  if (sortMode === "likes") order.sort((a, b) => b.likes - a.likes || b.id - a.id);
+  else if (sortMode === "rand") for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  else order.sort((a, b) => b.id - a.id);
+  resetWall(); shown = 0; showMore();
+  $("empty").classList.toggle("hidden", !!all.length);
+}
+function showMore() {
+  order.slice(shown, shown + PAGE).forEach(place);
+  shown += PAGE;
+  $("more").classList.toggle("hidden", shown >= order.length);
+}
+async function reload() { $("empty").classList.add("hidden"); if (await fetchAll()) render(); }
+$("more").onclick = showMore;
+$("sortbar").onclick = e => {
+  const b = e.target.closest("button[data-s]"); if (!b) return;
+  sortMode = b.dataset.s;
+  document.querySelectorAll("#sortbar button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+};
+
+// ---------- 上傳（可多選）----------
+const MAX_FILES = 10;
+// 照片上傳前會先在自己的瀏覽器裡縮小並壓縮：長邊最多 MAX_SIDE 像素、JPEG 品質 JPEG_QUALITY（想要更清楚就調大，例如 2400 和 0.85）
+const MAX_SIDE = 1600, JPEG_QUALITY = 0.82;
+let picked = [];
+
+async function prepareFile(f) {
+  const ext = f.name.split(".").pop().toLowerCase();
+  const keep = { body: f, ext, type: f.type || undefined };
+  if (!["jpg", "jpeg", "png", "webp"].includes(ext)) return keep;   // GIF 和影片原樣上傳
+  try {
+    let src, w, h;
+    try { src = await createImageBitmap(f, { imageOrientation: "from-image" }); w = src.width; h = src.height; }
+    catch {
+      src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(f); });
+      w = src.naturalWidth; h = src.naturalHeight;
+    }
+    const k = Math.min(1, MAX_SIDE / Math.max(w, h));   // 只縮小，不放大
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);   // 透明背景的 PNG 轉成白底
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    src.close?.();
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", JPEG_QUALITY));
+    if (!blob || blob.size >= f.size) return keep;   // 壓完沒有比較小，就用原檔
+    return { body: blob, ext: "jpg", type: "image/jpeg" };
+  } catch { return keep; }
+}
+function renderPicks() {
+  const box = $("picks"); box.replaceChildren();
+  picked.forEach((f, i) => {
+    const u = URL.createObjectURL(f);
+    const thumb = isVideoName(f.name)
+      ? el("video", { src: u + "#t=0.1", muted: true, preload: "metadata", playsInline: true })
+      : el("img", { src: u, alt: "" });
+    box.append(el("div", { class: "pick" }, thumb,
+      el("button", { type: "button", "aria-label": "移除這一個", onclick: () => { picked.splice(i, 1); renderPicks(); } }, "×")));
+  });
+  box.classList.toggle("hidden", !picked.length);
+  $("pickInfo").textContent = picked.length ? `已選 ${picked.length} 個，最多 ${MAX_FILES} 個。第一個會當封面。` : "";
+}
+$("file").onchange = () => {
+  const msg = $("upMsg"); msg.textContent = ""; msg.classList.remove("ok");
+  const notes = [];
+  for (const f of $("file").files) {
+    const ext = f.name.split(".").pop().toLowerCase();
+    if (!VIDEO_EXT.includes(ext) && !IMAGE_EXT.includes(ext)) { notes.push(`「${f.name}」格式不支援`); continue; }
+    if (f.size > MAX_BYTES) { notes.push(`「${f.name}」超過 50 MB`); continue; }
+    if (picked.length >= MAX_FILES) { notes.push(`最多只能選 ${MAX_FILES} 個`); break; }
+    picked.push(f);
+  }
+  $("file").value = "";
+  msg.textContent = notes.join("；");
+  renderPicks();
+};
+$("upForm").onsubmit = async e => {
+  e.preventDefault();
+  const msg = $("upMsg"); msg.classList.remove("ok");
+  if (!picked.length) return msg.textContent = "請先選擇至少一張照片或影片";
+  $("upSubmit").disabled = true; msg.classList.add("ok");
+  const paths = [];
+  try {
+    for (let i = 0; i < picked.length; i++) {
+      msg.textContent = `處理並上傳中… ${i + 1} / ${picked.length}`;
+      const out = await prepareFile(picked[i]);
+      const path = `${me.id}/${crypto.randomUUID()}.${out.ext}`;
+      const up = await sb.storage.from("media").upload(path, out.body, { contentType: out.type });
+      if (up.error) throw up.error;
+      paths.push(path);
+    }
+    const ins = await sb.from("posts").insert({
+      caption: $("caption").value.trim(),
+      path: paths.length > 1 ? JSON.stringify(paths) : paths[0],
+      media_type: isVideoName(paths[0]) ? "video" : "image",
+    });
+    if (ins.error) throw ins.error;
+    picked = []; $("upDlg").close(); reload();
+  } catch (err) {
+    if (paths.length) await sb.storage.from("media").remove(paths);   // 失敗就把已傳的清掉
+    msg.classList.remove("ok"); msg.textContent = "上傳失敗：" + zh(err.message);
+  } finally { $("upSubmit").disabled = false; }
+};
+
+// ---------- 連線設定：優先用上面兩行；如果沒填，就用網頁上貼的（存在這台電腦的瀏覽器裡）----------
+function getConfig() {
+  let url = SUPABASE_URL, key = SUPABASE_KEY, saved = false;
+  if (url.startsWith("貼上")) {
+    try { url = localStorage.getItem("sb_url") || ""; key = localStorage.getItem("sb_key") || ""; saved = !!url; } catch { url = key = ""; }
+  }
+  return { url: url.trim(), key: key.trim(), saved };
+}
+const cfgOk = c => /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(c.url) && /^[A-Za-z0-9._-]{30,}$/.test(c.key);
+
+$("setup").onsubmit = e => {
+  e.preventDefault();
+  const clean = v => v.trim().replace(/^[A-Za-z_]+\s*=\s*/, "").replace(/^["'`]+|["'`;]+$/g, "").trim();
+  const c = { url: clean($("cfgUrl").value), key: clean($("cfgKey").value) };
+  if (!cfgOk(c)) {
+    $("cfgMsg").textContent = !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(c.url)
+      ? "Project URL 不對：要像 https://xxxxxxxx.supabase.co，不能有中文或空白。"
+      : "金鑰不對：要是 sb_publishable_ 或 eyJ 開頭的一長串英文和數字，不能有中文或空白。";
+    return;
+  }
+  try { localStorage.setItem("sb_url", c.url); localStorage.setItem("sb_key", c.key); } catch { return $("cfgMsg").textContent = "瀏覽器不允許儲存，請改用 Chrome 或 Edge 打開。"; }
+  location.reload();
+};
+$("resetCfg").onclick = () => { try { localStorage.removeItem("sb_url"); localStorage.removeItem("sb_key"); } catch {} location.reload(); };
+
+(async () => {
+  const cfg = getConfig();
+  if (!cfgOk(cfg)) { $("setup").classList.remove("hidden"); $("topSec").classList.add("hidden"); $("allSec").classList.add("hidden"); renderNav(); return; }
+  $("resetCfg").classList.toggle("hidden", !cfg.saved);
+  sb = supabase.createClient(cfg.url, cfg.key);
+  const { data } = await sb.auth.getSession();
+  setMe(data.session);
+  reload();
+  sb.auth.onAuthStateChange((event, session) => {
+    // 切回分頁時 Supabase 也會觸發 SIGNED_IN，所以只在「登入的人真的變了」才重新載入
+    if ((session?.user?.id || null) !== (me?.id || null)) { setMe(session); reload(); }
+  });
+})();
+</script>
+</body>
+</html>
