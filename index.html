@@ -174,6 +174,44 @@
   #lb .lbby { display:flex; justify-content:space-between; font:14px var(--sans); opacity:.75; margin-bottom:2px; }
   #clist { max-height:48vh; overflow:auto; }
 
+  /* ---------- 頭像、個人主頁、通知 ---------- */
+  .av { --s:28px; width:var(--s); height:var(--s); flex:none; border-radius:50%; overflow:hidden; display:inline-grid; place-items:center; background:var(--avbg,var(--moss)); color:#fff; font:700 calc(var(--s)*.44)/1 var(--serif); }
+  .av img { width:100%; height:100%; object-fit:cover; display:block; }
+  .by { align-items:center; }
+  .byuser { display:flex; align-items:center; gap:8px; min-width:0; background:none; border:0; padding:0; text-align:left; color:inherit; }
+  .byuser:hover .name { text-decoration:underline; text-underline-offset:3px; }
+  .byuser .name { min-width:0; }
+  .iconbtn { position:relative; width:40px; height:40px; display:grid; place-items:center; background:none; border:0; border-radius:50%; color:var(--ink); padding:0; }
+  .iconbtn:hover { background:var(--plaster); }
+  .iconbtn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .badge { position:absolute; top:2px; right:0; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--wine); color:#fff; font:700 11px/18px var(--sans); text-align:center; }
+  .meBtn { padding:0; border:2px solid transparent; border-radius:50%; background:none; line-height:0; margin-left:4px; }
+  .meBtn:hover { border-color:var(--moss); }
+  .acts .bm { margin-left:auto; }
+  .acts .bm.on { color:var(--moss); }
+  .acts .bm.on svg { fill:currentColor; }
+  .manage { display:flex; gap:2px; margin:2px 0 0 -10px; }
+  .manage .btn { padding:4px 10px; font-size:13px; }
+  .back { padding-left:0; margin-top:26px; }
+  .phead { display:flex; gap:24px; align-items:center; padding:24px 0 40px; flex-wrap:wrap; }
+  .phead .av { --s:96px; }
+  .phead h1 { margin:0; font:700 clamp(26px,4vw,38px)/1.3 var(--serif); letter-spacing:.04em; word-break:break-word; }
+  .pstats { display:flex; gap:22px; margin-top:4px; color:var(--muted); font-size:15px; flex-wrap:wrap; }
+  .pstats b { color:var(--ink); font-weight:700; margin-right:5px; font-variant-numeric:tabular-nums; }
+  .pbtns { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .avedit { display:flex; align-items:center; gap:18px; margin-bottom:20px; }
+  .avedit .av { --s:72px; }
+  .avedit .col { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  #nlist { max-height:56vh; overflow:auto; margin:0 -8px 8px; }
+  .nitem { display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:none; border:0; border-radius:4px; padding:10px 8px; color:inherit; }
+  .nitem:hover { background:var(--wall); }
+  .nitem.unread { box-shadow:inset 3px 0 0 var(--moss); }
+  .nitem .t { flex:1; font-size:14px; line-height:1.5; }
+  .nitem time { color:var(--muted); font-size:12px; flex:none; }
+  #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--ink); color:var(--wall); padding:10px 18px; border-radius:999px; font-size:14px; z-index:50; opacity:0; pointer-events:none; transition:opacity .2s; max-width:90vw; }
+  #toast.show { opacity:1; }
+  #lb .byuser { color:inherit; font:inherit; }
+
   #setup { background:var(--plaster); padding:22px; margin:32px 0; border-radius:4px; }
   #setup p { color:var(--muted); margin:6px 0 16px; }
 
@@ -189,7 +227,10 @@
     .info { padding:10px 12px 4px; }
     .cap { font-size:14px; margin:4px 0 6px; }
     .by .when { display:none; }
-    .acts button { padding:6px 6px; }
+    .acts { margin-left:-6px; }
+    .acts button { padding:6px 4px; gap:4px; }
+    .phead { gap:16px; padding-bottom:28px; } .phead .av { --s:72px; }
+    .pstats { gap:16px; }
     .tag { font-size:12px; padding:6px 10px; bottom:10px; } .media.vid .tag { top:10px; }
   }
     @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
@@ -197,11 +238,12 @@
 </head>
 <body>
 <header class="top-bar"><div class="bar">
-  <a class="brand" href="./">歸宿</a>
+  <a class="brand" href="#/">歸宿</a>
   <span id="nav"></span>
 </div></header>
 
 <main>
+  <div id="vHome">
   <section class="hero">
     <h1>把歸宿拍下來，<br>也看看別人的歸宿~</h1>
     <p>林泉、山莊、221B，或剛完成的裝修，都可以在這裡分享照片和影片，也能對喜歡的空間按愛心、留言。</p>
@@ -238,7 +280,7 @@
   </section>
 
   <section id="topSec" class="hidden">
-    <div class="sechead"><h2>最多人喜歡</h2></div>
+    <div class="sechead"><h2>熱門排行</h2><span class="tabs" id="topTabs"></span></div>
     <div id="top" class="feature"></div>
   </section>
 
@@ -246,10 +288,30 @@
     <div class="sechead">
       <h2>所有作品</h2>
       <span class="resinfo" id="resultInfo"></span>
+      <span class="tabs" id="feedTabs">
+        <button type="button" data-m="all" aria-pressed="true">全部</button>
+        <button type="button" data-m="follow" aria-pressed="false">追蹤中</button>
+      </span>
     </div>
     <div id="feed" class="wall"></div>
     <div class="empty hidden" id="empty">還沒有人分享空間。上傳第一張照片或影片吧。</div>
     <div class="morewrap"><button id="more" class="btn line hidden">看更多</button></div>
+  </section>
+  </div>
+
+  <section id="vProfile" class="hidden">
+    <button type="button" class="btn text back" id="pBack">← 回首頁</button>
+    <div class="phead">
+      <span id="pAv"></span>
+      <div>
+        <h1 id="pName"></h1>
+        <div class="pstats" id="pStats"></div>
+        <div class="pbtns" id="pBtns"></div>
+      </div>
+    </div>
+    <div class="sechead"><h2 id="pTitle">作品</h2><span class="tabs" id="pTabs"></span></div>
+    <div id="pFeed" class="wall"></div>
+    <div class="empty hidden" id="pEmpty"></div>
   </section>
 
   <div class="foot"><button id="resetCfg" class="btn text hidden">重設連線設定</button></div>
@@ -315,6 +377,46 @@
   </form>
 </dialog>
 
+<dialog id="ndlg">
+  <h2>通知</h2>
+  <div id="nlist"></div>
+  <div class="dlgbtns"><button type="button" class="btn text" id="nclose">關閉</button></div>
+</dialog>
+
+<dialog id="pfDlg">
+  <form id="pfForm" method="dialog">
+    <h2>編輯個人資料</h2>
+    <div class="avedit">
+      <span id="pfAv"></span>
+      <div class="col">
+        <label class="btn line" style="cursor:pointer">更換頭像<input id="pfFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+        <button type="button" class="btn text hidden" id="pfRemove" style="padding-left:0">移除頭像</button>
+      </div>
+    </div>
+    <div class="field"><label for="pfName">暱稱（2–20 字）</label><input id="pfName" maxlength="20" autocomplete="nickname"></div>
+    <div class="msg" id="pfMsg" role="alert"></div>
+    <div class="dlgbtns">
+      <button type="button" class="btn text" id="pfCancel">取消</button>
+      <button class="btn solid" id="pfSubmit">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="epDlg">
+  <form id="epForm" method="dialog">
+    <h2>編輯作品</h2>
+    <div class="field" id="epTagField"><label>標籤（最多選 3 個）</label><div class="chips" id="epTags"></div></div>
+    <div class="field"><label for="epCaption">說明</label><textarea id="epCaption" rows="4" maxlength="1000"></textarea></div>
+    <div class="msg" id="epMsg" role="alert"></div>
+    <div class="dlgbtns">
+      <button type="button" class="btn text" id="epCancel">取消</button>
+      <button class="btn solid" id="epSubmit">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
 // ====== 只需要改這兩行（Supabase 後台 → Project Settings → API）======
@@ -325,7 +427,9 @@ const SUPABASE_KEY = "sb_publishable_KLwflP77cJIPGNEmQVTTOA_iQsq2p4z";
 const MAX_BYTES = 50 * 1024 * 1024;
 const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gif", "webp"];
 const $ = id => document.getElementById(id);
-let sb, me = null, mode = "login";
+let sb, me = null, mode = "login", view = "home";
+let hasV2 = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
+let followingSet = new Set(), unread = 0;
 
 // 標籤與顏色：y=黃、p=紫、b=藍
 const TAGS = [
@@ -340,6 +444,10 @@ let selTags = new Set(), pickedTags = new Set(), query = "";
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
 const CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+
+const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+const BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
 
 function el(tag, props = {}, ...kids) {
   const n = document.createElement(tag);
@@ -358,12 +466,42 @@ function zh(msg = "") {
   if (/rate limit/i.test(msg)) return "操作太頻繁，請稍後再試";
   if (/valid email|invalid format/i.test(msg)) return "Email 格式不正確";
   if (/Failed to fetch|NetworkError/i.test(msg)) return "網路連線失敗";
+  if (/duplicate key|unique constraint/i.test(msg)) return "這個暱稱已被使用";
+  if (/schema cache|does not exist/i.test(msg)) return "資料庫還沒更新：請先到 Supabase 執行 features2.sql";
+  if (/row-level security|permission denied/i.test(msg)) return "沒有權限執行這個操作";
   return msg || "發生錯誤";
 }
 
-function setMe(session) {
+// ---------- 小工具：頭像、提示、換頁 ----------
+const avUrl = path => path ? mediaUrl(path) : null;
+function avatarEl(name, src, size = 28) {
+  const n = el("span", { class: "av" });
+  n.style.setProperty("--s", size + "px");
+  let h = 0; for (const ch of name || "?") h = (h * 31 + ch.codePointAt(0)) % 360;
+  n.style.setProperty("--avbg", `hsl(${h} 16% 36%)`);
+  const letter = () => n.replaceChildren((name || "?").trim().slice(0, 1).toUpperCase());
+  if (src) { const im = el("img", { src, alt: "", loading: "lazy" }); im.onerror = letter; n.append(im); } else letter();
+  return n;
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+const go = h => { if (location.hash === "#" + h) route(); else location.hash = h; };
+
+async function setMe(session) {
   const u = session?.user;
-  me = u ? { id: u.id, username: u.user_metadata?.username || u.email } : null;
+  me = u ? { id: u.id, username: u.user_metadata?.username || u.email, avatar: null } : null;
+  if (me && sb) {
+    const r = await sb.from("profiles").select("username,avatar_url").eq("id", me.id).maybeSingle();
+    if (r.data) { me.username = r.data.username; me.avatar = r.data.avatar_url || null; }
+    else if (r.error && /avatar_url/i.test(r.error.message)) {
+      const r2 = await sb.from("profiles").select("username").eq("id", me.id).maybeSingle();
+      if (r2.data) me.username = r2.data.username;
+    }
+  }
+  if (!me) { followingSet = new Set(); unread = 0; }
   renderNav();
 }
 
@@ -377,7 +515,17 @@ function renderNav() {
   const nav = $("nav"); nav.replaceChildren();
   if (!sb) { $("banner").classList.add("hidden"); return; }
   if (me) {
-    nav.append(btn("發布空間", "solid", openUpload), el("span", { class: "who" }, me.username), btn("登出", "text", () => sb.auth.signOut()));
+    nav.append(btn("發布空間", "solid", openUpload));
+    if (hasV2) {
+      const bell = el("button", { class: "iconbtn", type: "button", onclick: openNotifs });
+      bell.innerHTML = BELL; bell.setAttribute("aria-label", "通知");
+      bell.append(el("span", { class: "badge hidden", id: "badge" }));
+      nav.append(bell);
+    }
+    const mb = el("button", { class: "meBtn", type: "button", onclick: () => go("u/" + me.id) }, avatarEl(me.username, avUrl(me.avatar), 34));
+    mb.setAttribute("aria-label", "我的主頁");
+    nav.append(mb);
+    paintBadge();
   } else {
     nav.append(btn("登入", "text", () => openAuth("login")), btn("註冊", "solid", () => openAuth("register")));
   }
@@ -445,14 +593,18 @@ function showGal() {
 function stepGal(d) { gal.i = (gal.i + d + gal.list.length) % gal.list.length; showGal(); }
 function openGallery(p, start = 0) {
   gal = { list: mediaList(p), i: start };
-  $("lbBy").textContent = p.username; $("lbText").textContent = p.caption;
+  const who = el("button", { type: "button", class: "byuser", onclick: () => { $("lb").close(); go("u/" + p.user_id); } }, avatarEl(p.username, avUrl(p.avatar), 26), p.username);
+  $("lbBy").replaceChildren(who); $("lbText").textContent = p.caption;
   showGal(); $("lb").showModal();
 }
 $("lbPrev").onclick = () => stepGal(-1);
 $("lbNext").onclick = () => stepGal(1);
 $("lbClose").onclick = () => $("lb").close();
 $("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").close(); });
-$("lb").addEventListener("close", () => $("lbMedia").replaceChildren());
+$("lb").addEventListener("close", () => {
+  $("lbMedia").replaceChildren();
+  if (/^#\/?p\//.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/");   // 分享連結看完後，網址回到首頁
+});
 document.addEventListener("keydown", e => {
   if (!$("lb").open || gal.list.length < 2) return;
   if (e.key === "ArrowLeft") stepGal(-1); else if (e.key === "ArrowRight") stepGal(1);
@@ -485,7 +637,7 @@ function card(p, o = {}) {
     media.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGallery(p, 0); } };
   }
   if (multi) media.append(el("span", { class: "count" }, "共 " + list.length + " 項"));
-  if (o.rank) media.append(el("span", { class: "tag" }, ["第一名", "第二名", "第三名"][o.rank - 1]));
+  if (o.rank) media.append(el("span", { class: "tag" }, "第" + "一二三四五六七八九十"[o.rank - 1] + "名"));
 
   const heart = el("button", { class: "heart" });
   const setHeart = () => {
@@ -511,20 +663,59 @@ function card(p, o = {}) {
   cbtn.onclick = () => openComments(p, setC);
 
   const acts = el("div", { class: "acts" }, heart, cbtn);
-  if (me && p.user_id === me.id) {
-    acts.append(el("button", { class: "del", onclick: async () => {
-      if (!confirm("確定刪除這則貼文？")) return;
-      const r = await sb.from("posts").delete().eq("id", p.id);
+  if (hasV2) {
+    const bm = el("button", { class: "bm", type: "button" });
+    const setBm = () => { bm.className = "bm" + (p.saved ? " on" : ""); bm.innerHTML = BOOK; bm.setAttribute("aria-label", p.saved ? "取消收藏" : "收藏"); };
+    setBm();
+    bm.onclick = async () => {
+      if (!requireLogin()) return;
+      bm.disabled = true;
+      const r = p.saved
+        ? await sb.from("bookmarks").delete().match({ post_id: p.id, user_id: me.id })
+        : await sb.from("bookmarks").insert({ post_id: p.id });
+      bm.disabled = false;
       if (r.error) return alert(zh(r.error.message));
-      await sb.storage.from("media").remove(list);
-      reload();
-    } }, "刪除"));
+      p.saved = !p.saved; setBm(); toast(p.saved ? "已加入收藏" : "已取消收藏");
+    };
+    acts.append(bm);
   }
-  return el("article", { class: "item" }, media,
-    el("div", { class: "info" },
-      el("div", { class: "by" }, el("span", { class: "name" }, p.username), el("span", { class: "when" }, fmt(p.created_at))),
-      p.tags?.length ? el("div", { class: "tags" }, p.tags.map(t => el("span", { class: "tg sm " + tagColor(t) }, t))) : "",
-      el("p", { class: "cap" }, p.caption || ""), acts));
+  const sh = el("button", { class: "share", type: "button", onclick: () => sharePost(p) });
+  sh.innerHTML = SHARE; sh.setAttribute("aria-label", "分享");
+  if (!hasV2) sh.style.marginLeft = "auto";
+  acts.append(sh);
+
+  const info = el("div", { class: "info" },
+    el("div", { class: "by" },
+      el("button", { class: "byuser", type: "button", "aria-label": "查看 " + p.username + " 的主頁", onclick: () => go("u/" + p.user_id) },
+        avatarEl(p.username, avUrl(p.avatar), 28), el("span", { class: "name" }, p.username)),
+      el("span", { class: "when" }, fmt(p.created_at))),
+    p.tags?.length ? el("div", { class: "tags" }, p.tags.map(t => el("span", { class: "tg sm " + tagColor(t) }, t))) : "",
+    el("p", { class: "cap" }, p.caption || ""), acts);
+  if (o.manage) {
+    info.append(el("div", { class: "manage" },
+      btn("編輯", "text", () => openEdit(p)),
+      btn("刪除", "text", async () => {
+        if (!confirm("確定刪除這則貼文？")) return;
+        const r = await sb.from("posts").delete().eq("id", p.id).select("id");
+        if (r.error) return alert(zh(r.error.message));
+        if (!r.data?.length) return alert("刪除失敗");
+        await sb.storage.from("media").remove(list);
+        all = all.filter(x => x.id !== p.id); profPosts = profPosts.filter(x => x.id !== p.id);
+        renderProfileList(); loadCounts(); toast("已刪除");
+      })));
+  }
+  return el("article", { class: "item" }, media, info);
+}
+
+async function sharePost(p) {
+  const url = location.origin + location.pathname + "#p/" + p.id;
+  const text = (p.caption || "歸宿上的空間").slice(0, 60);
+  if (navigator.share) {
+    try { await navigator.share({ title: "歸宿｜" + p.username + " 的分享", text, url }); return; }
+    catch (e) { if (e?.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast("已複製連結"); }
+  catch { prompt("複製這個連結：", url); }
 }
 const commentEl = c => el("div", { class: "cm" }, el("b", {}, c.profiles?.username || "?"), c.text, el("time", {}, fmt(c.created_at)));
 
@@ -561,21 +752,58 @@ const PAGE = 12, EMPTY_TEXT = "還沒有人分享空間。上傳第一張照片�
 function resetWall() { $("feed").replaceChildren(); }
 function place(p) { $("feed").append(card(p)); }
 
-async function fetchAll() {
+let hot = [], topMode = "week", feedMode = "all";
+
+// 讀貼文（附上發布者、愛心數、留言數，登入時還有「我按過愛心／收藏」）。apply 用來加條件
+async function selectPosts(apply) {
   const base = "id,user_id,caption,path,media_type,created_at,";
-  const rel = "profiles!posts_user_id_fkey(username),likes(count),comments(count)";
-  const get = cols => sb.from("posts").select(cols).order("id", { ascending: false }).limit(300);
-  let { data, error } = await get(base + "tags," + rel);
-  if (error && /tags/i.test(error.message)) { hasTags = false; ({ data, error } = await get(base + rel)); }   // 還沒加 tags 欄位
-  if (error) { $("empty").textContent = "載入失敗：" + zh(error.message); $("empty").classList.remove("hidden"); return false; }
-  let mine = new Set();
-  if (me && data.length) {
-    const r = await sb.from("likes").select("post_id").eq("user_id", me.id).in("post_id", data.map(p => p.id));
-    mine = new Set((r.data || []).map(x => x.post_id));
+  let tags = hasTags, v2 = hasV2, r;
+  for (let i = 0; i < 3; i++) {
+    const cols = base + (tags ? "tags," : "") + `profiles!posts_user_id_fkey(username${v2 ? ",avatar_url" : ""}),likes(count),comments(count)`;
+    r = await apply(sb.from("posts").select(cols));
+    if (!r.error) break;
+    const m = r.error.message;
+    if (v2 && /avatar_url/i.test(m)) { v2 = false; hasV2 = false; }          // 還沒執行 features2.sql
+    else if (tags && /tags/i.test(m)) { tags = false; hasTags = false; }      // 還沒執行 tags.sql
+    else break;
   }
-  all = data.map(row => ({ ...row, tags: row.tags || [], username: row.profiles?.username || "?", likes: row.likes[0].count,
-    comments: row.comments[0].count, liked: mine.has(row.id) }));
+  if (r.error) return { data: null, error: r.error };
+  const rows = r.data;
+  let liked = new Set(), saved = new Set();
+  if (me && rows.length) {
+    const ids = rows.map(p => p.id);
+    const [a, b] = await Promise.all([
+      sb.from("likes").select("post_id").eq("user_id", me.id).in("post_id", ids),
+      hasV2 ? sb.from("bookmarks").select("post_id").eq("user_id", me.id).in("post_id", ids) : { data: [] },
+    ]);
+    liked = new Set((a.data || []).map(x => x.post_id)); saved = new Set((b.data || []).map(x => x.post_id));
+  }
+  const data = rows.map(row => ({ ...row, tags: row.tags || [], username: row.profiles?.username || "?", avatar: row.profiles?.avatar_url || null,
+    likes: row.likes[0].count, comments: row.comments[0].count, liked: liked.has(row.id), saved: saved.has(row.id) }));
+  return { data, error: null };
+}
+const sameObjects = list => { const m = new Map(all.map(p => [p.id, p])); return list.map(p => m.get(p.id) || p); };   // 同一則貼文只用一個物件，愛心狀態才會一致
+
+async function fetchAll() {
+  const { data, error } = await selectPosts(q => q.order("id", { ascending: false }).limit(300));
+  if (error) { $("empty").textContent = "載入失敗：" + zh(error.message); $("empty").classList.remove("hidden"); return false; }
+  all = data;
   return true;
+}
+
+// 最近一週熱門：這 7 天收到的愛心 + 留言最多的幾則
+async function fetchHot() {
+  if (!hasV2) return [];
+  const r = await sb.rpc("weekly_hot", { n: 6 });
+  if (r.error || !r.data?.length) return [];
+  const ids = r.data.map(x => x.post_id), have = new Map(all.map(p => [p.id, p]));
+  const miss = ids.filter(i => !have.has(i));
+  if (miss.length) { const g = await selectPosts(q => q.in("id", miss)); (g.data || []).forEach(p => have.set(p.id, p)); }
+  return ids.map(i => have.get(i)).filter(Boolean);
+}
+async function loadFollowing() {
+  const r = await sb.from("follows").select("followee_id").eq("follower_id", me.id);
+  followingSet = new Set((r.data || []).map(x => x.followee_id));
 }
 
 const SORTS = {
@@ -593,22 +821,39 @@ function matches(p) {
 }
 
 function render() {
-  const filtering = selTags.size > 0 || !!query;
+  const filtering = selTags.size > 0 || !!query, following = feedMode === "follow";
   $("top").replaceChildren();
-  // 最多人喜歡：愛心前三名。有搜尋或篩選時不顯示，直接列出符合的結果
-  const top = filtering ? [] : all.filter(p => p.likes > 0).sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 3);
+  // 熱門排行：「最近一週」或「歷來最多愛心」前三名。有搜尋、篩選或只看追蹤中時不顯示
+  const weekOn = hot.length > 0;
+  if (!weekOn && topMode === "week") topMode = "all";
+  let top = [];
+  if (!filtering && !following) top = topMode === "week" ? hot : all.filter(p => p.likes > 0).sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 3);
   $("topSec").classList.toggle("hidden", !top.length);
+  renderTopTabs(weekOn);
   top.forEach((p, i) => $("top").append(card(p, { rank: i + 1 })));
   const topIds = new Set(top.map(p => p.id));
-  order = all.filter(p => !topIds.has(p.id) && matches(p));
+  order = (following ? all.filter(p => followingSet.has(p.user_id)) : all).filter(p => !topIds.has(p.id) && matches(p));
   if (sortMode === "rand") for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   else order.sort(SORTS[sortMode] || SORTS.new);
   resetWall(); shown = 0; showMore();
   $("resultInfo").textContent = filtering ? `符合 ${order.length} 則` : "";
   $("clearFilter").classList.toggle("hidden", !filtering);
-  $("empty").textContent = filtering ? "找不到符合的貼文。換個關鍵字，或取消一些標籤試試。" : EMPTY_TEXT;
+  $("empty").textContent = filtering ? "找不到符合的貼文。換個關鍵字，或取消一些標籤試試。"
+    : following ? "你追蹤的人還沒有新作品。點作品上的發布者名字，就能到他的主頁追蹤。" : EMPTY_TEXT;
   $("empty").classList.toggle("hidden", order.length > 0 || top.length > 0);
+  document.querySelectorAll("#feedTabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === feedMode)));
 }
+function renderTopTabs(weekOn) {
+  const box = $("topTabs"); box.replaceChildren();
+  const mk = (k, t) => { const b = el("button", { type: "button", onclick: () => { topMode = k; render(); } }, t); b.setAttribute("aria-pressed", String(topMode === k)); return b; };
+  if (weekOn) box.append(mk("week", "最近一週"));
+  box.append(mk("all", "歷來最多愛心"));
+}
+$("feedTabs").addEventListener("click", e => {
+  const m = e.target.closest("button")?.dataset.m; if (!m) return;
+  if (m === "follow" && !requireLogin()) return;
+  feedMode = m; render();
+});
 function showMore() {
   order.slice(shown, shown + PAGE).forEach(place);
   shown += PAGE;
@@ -617,9 +862,16 @@ function showMore() {
 async function reload() {
   $("empty").classList.add("hidden");
   if (await fetchAll()) {
+    hot = await fetchHot();
+    if (me && hasV2) await loadFollowing(); else followingSet = new Set();
+    if (!me && feedMode === "follow") feedMode = "all";
     $("tagRowF").classList.toggle("hidden", !hasTags); $("tagField").classList.toggle("hidden", !hasTags);
+    $("feedTabs").classList.toggle("hidden", !hasV2);
+    if (!hasV2 && me) renderNav();
     render();
+    refreshBadge();
   }
+  if (view === "profile" && prof) showProfile(prof.id);
 }
 $("more").onclick = showMore;
 
@@ -628,14 +880,14 @@ let qTimer;
 $("q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => { query = $("q").value.trim().toLowerCase(); render(); }, 200); });
 $("sortSel").onchange = e => { sortMode = e.target.value; render(); };
 $("clearFilter").onclick = () => { selTags.clear(); query = ""; $("q").value = ""; renderFilterChips(); render(); };
-function chips(box, set, onChange, max) {
+function chips(box, set, onChange, max, msgEl) {
   box.replaceChildren(...TAGS.map(t => {
     const on = set.has(t.name);
     const b = el("button", { type: "button", class: "tg " + t.c + (on ? " on" : "") }, t.name);
     b.setAttribute("aria-pressed", String(on));
     b.onclick = () => {
       if (on) set.delete(t.name);
-      else { if (max && set.size >= max) { $("upMsg").classList.remove("ok"); $("upMsg").textContent = `最多選 ${max} 個標籤`; return; } set.add(t.name); }
+      else { if (max && set.size >= max) { const m = msgEl || $("upMsg"); m.classList.remove("ok"); m.textContent = `最多選 ${max} 個標籤`; return; } set.add(t.name); }
       onChange();
     };
     return b;
@@ -729,6 +981,242 @@ $("upForm").onsubmit = async e => {
   } finally { $("upSubmit").disabled = false; }
 };
 
+// ---------- 換頁（用網址 # 後面的字：#u/某人 = 主頁，#p/12 = 分享的貼文）----------
+function showView(name) {
+  if (view !== name) { view = name; window.scrollTo(0, 0); if (name === "home" && all.length) render(); }   // 回首頁時重畫，愛心和收藏狀態才會跟主頁一致
+  $("vHome").classList.toggle("hidden", name !== "home");
+  $("vProfile").classList.toggle("hidden", name !== "profile");
+}
+function route() {
+  if (!sb) return;
+  const h = location.hash.replace(/^#\/?/, ""); let m;
+  if ((m = h.match(/^u\/([0-9a-f-]{36})$/i))) return showProfile(m[1]);
+  showView("home");
+  if ((m = h.match(/^p\/(\d+)$/))) openPostById(+m[1]);
+}
+window.addEventListener("hashchange", route);
+$("pBack").onclick = () => go("/");
+
+async function openPostById(id, what) {
+  let p = all.find(x => x.id === id) || profPosts.find(x => x.id === id);
+  if (!p) { const r = await selectPosts(q => q.eq("id", id)); p = r.data?.[0]; }
+  if (!p) return toast("找不到這則貼文，可能已經刪除");
+  if (what === "comments") return openComments(p, () => {});
+  if ($("lb").open) $("lb").close();
+  openGallery(p, 0);
+}
+
+// ---------- 個人主頁 ----------
+let prof = null, profPosts = [], profReq = 0;
+const stat = (label, n) => el("span", {}, el("b", {}, n == null ? "–" : String(n)), label);
+
+async function showProfile(id) {
+  showView("profile");
+  const req = ++profReq;
+  $("pAv").replaceChildren(); $("pName").textContent = "載入中…"; $("pStats").replaceChildren(); $("pBtns").replaceChildren();
+  $("pTabs").replaceChildren(); $("pFeed").replaceChildren(); $("pEmpty").classList.add("hidden");
+  const r = await sb.from("profiles").select(hasV2 ? "id,username,avatar_url" : "id,username").eq("id", id).maybeSingle();
+  if (req !== profReq) return;
+  if (!r.data) { $("pName").textContent = "找不到這位使用者"; return; }
+  const keep = prof && prof.id === id ? prof.tab : "works";
+  prof = { id: r.data.id, username: r.data.username, avatar: r.data.avatar_url || null, self: !!me && me.id === id, tab: keep, posts: null, fans: null, fol: null };
+  if (!prof.self) prof.tab = "works";
+  renderProfileHead();
+  loadCounts();
+  loadProfilePosts();
+}
+function renderProfileHead() {
+  const u = prof;
+  $("pAv").replaceChildren(avatarEl(u.username, avUrl(u.avatar), 96));
+  $("pName").textContent = u.username;
+  $("pStats").replaceChildren(stat("作品", u.posts), ...(hasV2 ? [stat("粉絲", u.fans), stat("追蹤中", u.fol)] : []));
+  const bx = $("pBtns"); bx.replaceChildren();
+  if (u.self) bx.append(btn("編輯個人資料", "line", openProfileEdit), btn("登出", "text", () => sb.auth.signOut()));
+  else if (hasV2) {
+    const f = followingSet.has(u.id);
+    bx.append(btn(f ? "追蹤中" : "追蹤", f ? "line" : "solid", e => toggleFollow(u.id, e.currentTarget)));
+  }
+  const tabs = $("pTabs"); tabs.replaceChildren();
+  if (u.self && hasV2) {
+    for (const [k, t] of [["works", "我的作品"], ["saved", "我的收藏"]]) {
+      const b = el("button", { type: "button", onclick: () => { prof.tab = k; renderProfileHead(); loadProfilePosts(); } }, t);
+      b.setAttribute("aria-pressed", String(u.tab === k)); tabs.append(b);
+    }
+    $("pTitle").textContent = u.tab === "saved" ? "收藏" : "作品";
+  } else $("pTitle").textContent = "作品";
+}
+async function loadCounts() {
+  const my = prof, c = (t, col) => sb.from(t).select("*", { count: "exact", head: true }).eq(col, my.id);
+  const [p, f1, f2] = await Promise.all([c("posts", "user_id"), hasV2 ? c("follows", "followee_id") : { count: 0 }, hasV2 ? c("follows", "follower_id") : { count: 0 }]);
+  if (prof !== my) return;
+  my.posts = p.count || 0; my.fans = f1.count || 0; my.fol = f2.count || 0;
+  renderProfileHead();
+}
+async function loadProfilePosts() {
+  const my = prof, tab = my.tab;
+  $("pFeed").replaceChildren(); $("pEmpty").classList.add("hidden");
+  let list = [];
+  if (tab === "saved") {
+    const b = await sb.from("bookmarks").select("post_id").eq("user_id", me.id).order("created_at", { ascending: false }).limit(100);
+    const ids = (b.data || []).map(x => x.post_id);
+    if (ids.length) {
+      const r = await selectPosts(q => q.in("id", ids));
+      const byId = new Map((r.data || []).map(p => [p.id, p]));
+      list = ids.map(i => byId.get(i)).filter(Boolean);
+    }
+  } else {
+    const r = await selectPosts(q => q.eq("user_id", my.id).order("id", { ascending: false }).limit(100));
+    if (r.error) { $("pEmpty").textContent = "載入失敗：" + zh(r.error.message); $("pEmpty").classList.remove("hidden"); return; }
+    list = r.data;
+  }
+  if (prof !== my || my.tab !== tab) return;
+  profPosts = sameObjects(list);
+  renderProfileList();
+}
+function renderProfileList() {
+  const tab = prof.tab;
+  $("pFeed").replaceChildren(...profPosts.map(p => card(p, { manage: prof.self && tab === "works" })));
+  $("pEmpty").textContent = tab === "saved" ? "還沒有收藏。看到喜歡的作品，點書籤圖示就會放在這裡。"
+    : prof.self ? "你還沒有發布作品。按右上角「發布空間」開始分享。" : "這位使用者還沒有發布作品。";
+  $("pEmpty").classList.toggle("hidden", profPosts.length > 0);
+}
+
+async function toggleFollow(uid, b) {
+  if (!requireLogin()) return;
+  b.disabled = true;
+  const on = followingSet.has(uid);
+  const r = on ? await sb.from("follows").delete().match({ follower_id: me.id, followee_id: uid }) : await sb.from("follows").insert({ followee_id: uid });
+  b.disabled = false;
+  if (r.error) return alert(zh(r.error.message));
+  on ? followingSet.delete(uid) : followingSet.add(uid);
+  if (prof && prof.id === uid && prof.fans != null) prof.fans += on ? -1 : 1;
+  renderProfileHead();
+  toast(on ? "已取消追蹤" : "已追蹤");
+}
+
+// ---------- 編輯個人資料（暱稱、頭像）----------
+let pfAvatar;   // undefined = 不變，null = 移除，Blob = 新頭像
+function renderPfAv() {
+  const src = pfAvatar instanceof Blob ? URL.createObjectURL(pfAvatar) : pfAvatar === null ? null : avUrl(me.avatar);
+  $("pfAv").replaceChildren(avatarEl($("pfName").value.trim() || me.username, src, 72));
+  $("pfRemove").classList.toggle("hidden", !src);
+}
+function openProfileEdit() {
+  pfAvatar = undefined; $("pfName").value = me.username; $("pfMsg").textContent = "";
+  renderPfAv(); $("pfDlg").showModal();
+}
+async function prepareAvatar(f) {   // 取正中間的正方形，縮成 256 像素
+  let src, w, h;
+  try { src = await createImageBitmap(f, { imageOrientation: "from-image" }); w = src.width; h = src.height; }
+  catch { src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(f); }); w = src.naturalWidth; h = src.naturalHeight; }
+  const s = Math.min(w, h), N = 256, c = document.createElement("canvas");
+  c.width = c.height = N;
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, N, N);
+  ctx.drawImage(src, (w - s) / 2, (h - s) / 2, s, s, 0, 0, N, N);
+  src.close?.();
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.86));
+}
+$("pfFile").onchange = async () => {
+  const f = $("pfFile").files[0]; $("pfFile").value = ""; if (!f) return;
+  const m = $("pfMsg"); m.textContent = "";
+  if (!/\.(jpe?g|png|webp|gif)$/i.test(f.name)) return m.textContent = "頭像請選 JPG、PNG、WEBP 或 GIF 圖片";
+  if (f.size > 20 * 1024 * 1024) return m.textContent = "圖片太大了（上限 20 MB）";
+  try { pfAvatar = await prepareAvatar(f); renderPfAv(); } catch { m.textContent = "這張圖片無法讀取，請換一張"; }
+};
+$("pfRemove").onclick = () => { pfAvatar = null; renderPfAv(); };
+$("pfCancel").onclick = () => $("pfDlg").close();
+$("pfName").addEventListener("input", renderPfAv);
+$("pfForm").onsubmit = async e => {
+  e.preventDefault();
+  const m = $("pfMsg"), name = $("pfName").value.trim(); m.textContent = "";
+  let up = null;
+  $("pfSubmit").disabled = true;
+  try {
+    if (!/^[\w一-鿿-]{2,20}$/.test(name)) throw new Error("暱稱需為 2–20 字（中英文、數字、底線、連字號）");
+    if (name.toLowerCase() !== me.username.toLowerCase()) {
+      const ok = await sb.rpc("username_available", { name });
+      if (ok.error) throw ok.error;
+      if (!ok.data) throw new Error("這個暱稱已被使用");
+    }
+    let path = me.avatar;
+    if (pfAvatar instanceof Blob) {
+      up = `${me.id}/avatar-${crypto.randomUUID()}.jpg`;
+      const u = await sb.storage.from("media").upload(up, pfAvatar, { contentType: "image/jpeg" });
+      if (u.error) throw u.error;
+      path = up;
+    } else if (pfAvatar === null) path = null;
+    const r = await sb.from("profiles").update({ username: name, avatar_url: path }).eq("id", me.id).select("id");
+    if (r.error || !r.data?.length) { if (up) await sb.storage.from("media").remove([up]); throw r.error || new Error("儲存失敗"); }
+    if (me.avatar && me.avatar !== path) sb.storage.from("media").remove([me.avatar]);
+    me.username = name; me.avatar = path;
+    renderNav(); $("pfDlg").close(); toast("已儲存");
+    reload();
+  } catch (err) { m.textContent = zh(err.message); }
+  finally { $("pfSubmit").disabled = false; }
+};
+
+// ---------- 編輯自己的作品（說明、標籤）----------
+let editing = null, editTags = new Set();
+function renderEditChips() { chips($("epTags"), editTags, renderEditChips, MAX_TAGS, $("epMsg")); }
+function openEdit(p) {
+  editing = p; editTags = new Set(p.tags);
+  $("epCaption").value = p.caption; $("epMsg").textContent = "";
+  $("epTagField").classList.toggle("hidden", !hasTags);
+  renderEditChips(); $("epDlg").showModal();
+}
+$("epCancel").onclick = () => $("epDlg").close();
+$("epForm").onsubmit = async e => {
+  e.preventDefault();
+  const m = $("epMsg"), caption = $("epCaption").value.trim(); m.textContent = "";
+  $("epSubmit").disabled = true;
+  try {
+    const patch = { caption, ...(hasTags ? { tags: [...editTags] } : {}) };
+    const r = await sb.from("posts").update(patch).eq("id", editing.id).select("id");
+    if (r.error || !r.data?.length) throw r.error || new Error("儲存失敗");
+    editing.caption = caption; if (hasTags) editing.tags = [...editTags];
+    $("epDlg").close(); renderProfileList(); toast("已儲存");
+  } catch (err) { m.textContent = zh(err.message); }
+  finally { $("epSubmit").disabled = false; }
+};
+
+// ---------- 通知 ----------
+const NTEXT = { like: "對你的作品按了愛心", comment: "在你的作品留言", follow: "開始追蹤你", post: "發布了新作品" };
+function paintBadge() {
+  const b = $("badge"); if (!b) return;
+  b.textContent = unread > 99 ? "99+" : String(unread); b.classList.toggle("hidden", !unread);
+}
+async function refreshBadge() {
+  if (!me || !hasV2 || !sb) return;
+  const r = await sb.from("notifications").select("*", { count: "exact", head: true }).eq("user_id", me.id).eq("read", false);
+  if (r.error) return;
+  unread = r.count || 0; paintBadge();
+}
+async function openNotifs() {
+  $("nlist").replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
+  $("ndlg").showModal();
+  const r = await sb.from("notifications").select("id,type,post_id,read,created_at,actor:profiles!notifications_actor_id_fkey(id,username,avatar_url)")
+    .eq("user_id", me.id).order("id", { ascending: false }).limit(30);
+  const box = $("nlist"); box.replaceChildren();
+  if (r.error) return box.append(el("div", { class: "cm muted" }, "載入失敗：" + zh(r.error.message)));
+  if (!r.data.length) return box.append(el("div", { class: "cm muted" }, "還沒有通知。有人按愛心、留言或追蹤你，會顯示在這裡。"));
+  r.data.forEach(n => {
+    const a = n.actor || { username: "?" };
+    box.append(el("button", { type: "button", class: "nitem" + (n.read ? "" : " unread"), onclick: () => {
+      $("ndlg").close();
+      if (n.type === "follow") go("u/" + a.id);
+      else if (n.type === "comment") openPostById(n.post_id, "comments");
+      else go("p/" + n.post_id);
+    } }, avatarEl(a.username, avUrl(a.avatar_url), 36),
+      el("span", { class: "t" }, el("b", {}, a.username + " "), NTEXT[n.type] || ""),
+      el("time", {}, fmt(n.created_at))));
+  });
+  const ids = r.data.filter(n => !n.read).map(n => n.id);
+  if (ids.length) { await sb.from("notifications").update({ read: true }).in("id", ids); unread = Math.max(0, unread - ids.length); paintBadge(); }
+}
+$("nclose").onclick = () => $("ndlg").close();
+setInterval(() => { if (!document.hidden) refreshBadge(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshBadge(); });
+
 // ---------- 連線設定：優先用上面兩行；如果沒填，就用網頁上貼的（存在這台電腦的瀏覽器裡）----------
 function getConfig() {
   let url = SUPABASE_URL, key = SUPABASE_KEY, saved = false;
@@ -761,11 +1249,16 @@ $("resetCfg").onclick = () => { try { localStorage.removeItem("sb_url"); localSt
   sb = supabase.createClient(cfg.url, cfg.key);
   renderFilterChips(); renderPickChips();
   const { data } = await sb.auth.getSession();
-  setMe(data.session);
-  reload();
+  await setMe(data.session);
+  await reload();
+  route();
   sb.auth.onAuthStateChange((event, session) => {
     // 切回分頁時 Supabase 也會觸發 SIGNED_IN，所以只在「登入的人真的變了」才重新載入
-    if ((session?.user?.id || null) !== (me?.id || null)) { setMe(session); reload(); }
+    if ((session?.user?.id || null) !== (me?.id || null)) setTimeout(async () => {
+      await setMe(session);
+      if (!me && view === "profile" && prof?.self) location.hash = "#/";   // 登出後離開自己的主頁
+      reload();
+    }, 0);
   });
 })();
 </script>
