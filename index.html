@@ -47,7 +47,11 @@
   .btn.text:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
   .btn:disabled { opacity:.45; cursor:default; }
 
-  main { max-width:1080px; margin:0 auto; padding:0 24px 72px; }
+  body { display:flex; flex-direction:column; min-height:100vh; }
+  main { flex:1; width:100%; max-width:1080px; margin:0 auto; padding:0 24px 72px; }
+  .site-foot { border-top:1px solid var(--line); }
+  .site-foot div { max-width:1080px; margin:0 auto; padding:26px 24px 38px; font-size:13px; line-height:1.9; color:var(--muted); }
+  .site-foot p { margin:0; }
 
   /* ---------- 開場 ---------- */
   .hero { padding:64px 0 52px; }
@@ -74,6 +78,7 @@
   .media.vid .tag { bottom:auto; top:14px; }
   .media.mv video { pointer-events:none; }
   .count { position:absolute; right:10px; top:10px; background:rgba(15,18,16,.72); color:#fff; font-size:12px; line-height:1; padding:6px 10px; border-radius:999px; pointer-events:none; }
+  .tags + .cap { margin-top:8px; }
   .info { flex:1; display:flex; flex-direction:column; padding:14px 18px 8px; }
   .by { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; }
   .by .name { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -91,6 +96,7 @@
   .cm b { font-weight:500; margin-right:8px; }
   .cm time { color:var(--muted); font-size:12px; margin-left:8px; }
   .cform { display:flex; gap:10px; align-items:flex-end; margin-top:14px; }
+
   /* ---------- 最多人喜歡（三欄）與 所有空間（兩欄）：卡片大小一致、同一排對齊 ---------- */
   #topSec { margin-bottom:64px; }
   .feature { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; align-items:stretch; }
@@ -98,6 +104,41 @@
   .empty { padding:56px 0; color:var(--muted); }
   .morewrap { text-align:center; margin-top:48px; }
   .foot { text-align:center; margin-top:56px; }
+
+  /* ---------- 標籤（三組顏色）、搜尋與篩選 ---------- */
+  :root {
+    --y-bg:#F3E7B3; --y-fg:#5C4A06; --y-solid:#8F6A00; --y-ink:#FFFFFF;      /* 黃：迷霧山莊、林泉池館 */
+    --p-bg:#E3D8F2; --p-fg:#3F2766; --p-solid:#6B46A8; --p-ink:#FFFFFF;      /* 紫：221B、古堡、宮殿 */
+    --b-bg:#D5E3F5; --b-fg:#17406E; --b-solid:#2F63A8; --b-ink:#FFFFFF;      /* 藍：公寓、事務所、莊園之聲 */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --y-bg:#3A3112; --y-fg:#EBD27A; --y-solid:#D9B84A; --y-ink:#1B1500;
+      --p-bg:#2F2442; --p-fg:#CDB8F0; --p-solid:#B79BE8; --p-ink:#1A1030;
+      --b-bg:#1E3047; --b-fg:#A9CCF2; --b-solid:#7FB0E8; --b-ink:#0D1C2E;
+    }
+  }
+  .tg { border:0; border-radius:999px; padding:6px 14px; font-size:14px; line-height:1.4; background:var(--tb); color:var(--tf); }
+  .tg.y { --tb:var(--y-bg); --tf:var(--y-fg); --ts:var(--y-solid); --ti:var(--y-ink); }
+  .tg.p { --tb:var(--p-bg); --tf:var(--p-fg); --ts:var(--p-solid); --ti:var(--p-ink); }
+  .tg.b { --tb:var(--b-bg); --tf:var(--b-fg); --ts:var(--b-solid); --ti:var(--b-ink); }
+  button.tg:hover { filter:brightness(.96); }
+  .tg.on { background:var(--ts); color:var(--ti); }
+  .tg.sm { padding:2px 10px; font-size:12px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .filters { background:var(--plaster); border-radius:4px; padding:20px 22px 18px; margin-bottom:56px; }
+  .searchrow { display:flex; gap:20px; align-items:flex-end; flex-wrap:wrap; }
+  .ctl { display:block; }
+  .ctl > span { display:block; font-size:13px; color:var(--muted); }
+  .ctl.grow { flex:1 1 260px; }
+  input[type=search] { -webkit-appearance:none; appearance:none; }
+  select { font:inherit; color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--muted); border-radius:0; padding:8px 4px 8px 0; min-width:9em; }
+  select option { color:#1F2421; }
+  .tagrow { margin-top:18px; }
+  .tagrow > span { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .clearrow { margin-top:6px; min-height:0; }
+  .resinfo { color:var(--muted); font-size:14px; }
 
   /* ---------- 對話視窗 ---------- */
   dialog { border:0; border-radius:4px; padding:30px; width:min(92vw,420px); background:var(--plaster); color:var(--ink); }
@@ -137,7 +178,7 @@
   #setup p { color:var(--muted); margin:6px 0 16px; }
 
   @media (max-width:700px) {
-    .bar { padding:10px 16px; } main { padding:0 16px 56px; }
+    .bar { padding:10px 16px; } main { padding:0 16px 56px; } .site-foot div { padding:22px 16px 30px; }
     .brand { font-size:23px; }
     .hero { padding:36px 0 36px; }
     .who { display:none; }
@@ -179,6 +220,23 @@
     <button class="btn solid">儲存並開始</button>
   </form>
 
+  <section id="filters" class="filters">
+    <div class="searchrow">
+      <label class="ctl grow"><span>搜尋</span><input id="q" type="search" placeholder="輸入說明、發布者或標籤" autocomplete="off"></label>
+      <label class="ctl"><span>排序</span>
+        <select id="sortSel">
+          <option value="new">最新發布</option>
+          <option value="old">最早發布</option>
+          <option value="likes">最多愛心</option>
+          <option value="comments">最多留言</option>
+          <option value="rand">隨機</option>
+        </select>
+      </label>
+    </div>
+    <div class="tagrow" id="tagRowF"><span>標籤（可複選，符合任一個就會顯示）</span><div class="chips" id="tagFilter"></div></div>
+    <div class="clearrow"><button type="button" id="clearFilter" class="btn text hidden" style="padding-left:0">清除搜尋和標籤</button></div>
+  </section>
+
   <section id="topSec" class="hidden">
     <div class="sechead"><h2>最多人喜歡</h2></div>
     <div id="top" class="feature"></div>
@@ -187,9 +245,7 @@
   <section id="allSec">
     <div class="sechead">
       <h2>所有作品</h2>
-      <div class="tabs" id="sortbar">
-        <button data-s="new" aria-pressed="true">最新</button><button data-s="likes" aria-pressed="false">最多愛心</button><button data-s="rand" aria-pressed="false">隨機</button>
-      </div>
+      <span class="resinfo" id="resultInfo"></span>
     </div>
     <div id="feed" class="wall"></div>
     <div class="empty hidden" id="empty">還沒有人分享空間。上傳第一張照片或影片吧。</div>
@@ -198,6 +254,13 @@
 
   <div class="foot"><button id="resetCfg" class="btn text hidden">重設連線設定</button></div>
 </main>
+
+<footer class="site-foot">
+  <div>
+    <p>© 2026 歸歸你好美. All Rights Reserved.</p>
+    <p>本網站所有內容及設計，未經授權請勿擅自轉載或是使用</p>
+  </div>
+</footer>
 
 <dialog id="lb">
   <figure>
@@ -242,6 +305,7 @@
     <div class="field"><label>選擇照片或影片（可一次選多個，最多 10 個，每個上限 50 MB）</label><input id="file" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime"></div>
     <div id="picks" class="picks hidden"></div>
     <div class="pickinfo" id="pickInfo"></div>
+    <div class="field" id="tagField"><label>標籤（最多選 3 個，可以不選）</label><div class="chips" id="tagPick"></div></div>
     <div class="field"><label for="caption">說明</label><textarea id="caption" rows="3" maxlength="1000" placeholder="這是哪個空間？用了什麼材質或家具？"></textarea></div>
     <div class="msg" id="upMsg" role="status"></div>
     <div class="dlgbtns">
@@ -262,6 +326,17 @@ const MAX_BYTES = 50 * 1024 * 1024;
 const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gif", "webp"];
 const $ = id => document.getElementById(id);
 let sb, me = null, mode = "login";
+
+// 標籤與顏色：y=黃、p=紫、b=藍
+const TAGS = [
+  { name: "迷霧山莊", c: "y" }, { name: "林泉池館", c: "y" },
+  { name: "221B", c: "p" }, { name: "古堡", c: "p" }, { name: "宮殿", c: "p" },
+  { name: "公寓", c: "b" }, { name: "事務所", c: "b" }, { name: "莊園之聲", c: "b" },
+];
+const MAX_TAGS = 3;
+const tagColor = n => TAGS.find(t => t.name === n)?.c || "b";
+let hasTags = true;                       // 資料庫有沒有 tags 欄位（沒執行 tags.sql 時為 false）
+let selTags = new Set(), pickedTags = new Set(), query = "";
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
 const CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
@@ -294,6 +369,7 @@ function setMe(session) {
 
 function openUpload() {
   $("upMsg").textContent = ""; $("upForm").reset(); picked = []; renderPicks();
+  pickedTags = new Set(); renderPickChips();
   $("upDlg").showModal();
 }
 
@@ -447,6 +523,7 @@ function card(p, o = {}) {
   return el("article", { class: "item" }, media,
     el("div", { class: "info" },
       el("div", { class: "by" }, el("span", { class: "name" }, p.username), el("span", { class: "when" }, fmt(p.created_at))),
+      p.tags?.length ? el("div", { class: "tags" }, p.tags.map(t => el("span", { class: "tg sm " + tagColor(t) }, t))) : "",
       el("p", { class: "cap" }, p.caption || ""), acts));
 }
 const commentEl = c => el("div", { class: "cm" }, el("b", {}, c.profiles?.username || "?"), c.text, el("time", {}, fmt(c.created_at)));
@@ -480,53 +557,92 @@ $("cform").onsubmit = async e => {
 
 // ---------- 讀取、排序、排版 ----------
 let all = [], order = [], shown = 0, sortMode = "new";
-const PAGE = 12;
+const PAGE = 12, EMPTY_TEXT = "還沒有人分享空間。上傳第一張照片或影片吧。";
 function resetWall() { $("feed").replaceChildren(); }
 function place(p) { $("feed").append(card(p)); }
 
 async function fetchAll() {
-  const { data, error } = await sb.from("posts")
-    .select("id,user_id,caption,path,media_type,created_at,profiles!posts_user_id_fkey(username),likes(count),comments(count)")
-    .order("id", { ascending: false }).limit(300);
+  const base = "id,user_id,caption,path,media_type,created_at,";
+  const rel = "profiles!posts_user_id_fkey(username),likes(count),comments(count)";
+  const get = cols => sb.from("posts").select(cols).order("id", { ascending: false }).limit(300);
+  let { data, error } = await get(base + "tags," + rel);
+  if (error && /tags/i.test(error.message)) { hasTags = false; ({ data, error } = await get(base + rel)); }   // 還沒加 tags 欄位
   if (error) { $("empty").textContent = "載入失敗：" + zh(error.message); $("empty").classList.remove("hidden"); return false; }
   let mine = new Set();
   if (me && data.length) {
     const r = await sb.from("likes").select("post_id").eq("user_id", me.id).in("post_id", data.map(p => p.id));
     mine = new Set((r.data || []).map(x => x.post_id));
   }
-  all = data.map(row => ({ ...row, username: row.profiles?.username || "?", likes: row.likes[0].count,
+  all = data.map(row => ({ ...row, tags: row.tags || [], username: row.profiles?.username || "?", likes: row.likes[0].count,
     comments: row.comments[0].count, liked: mine.has(row.id) }));
   return true;
 }
 
+const SORTS = {
+  new: (a, b) => b.id - a.id,
+  old: (a, b) => a.id - b.id,
+  likes: (a, b) => b.likes - a.likes || b.id - a.id,
+  comments: (a, b) => b.comments - a.comments || b.id - a.id,
+};
+// 符合搜尋字（每個字都要出現在說明、發布者或標籤裡）而且符合所選標籤（符合任一個即可）
+function matches(p) {
+  if (selTags.size && !p.tags.some(t => selTags.has(t))) return false;
+  if (!query) return true;
+  const hay = (p.caption + " " + p.username + " " + p.tags.join(" ")).toLowerCase();
+  return query.split(/\s+/).every(w => hay.includes(w));
+}
+
 function render() {
+  const filtering = selTags.size > 0 || !!query;
   $("top").replaceChildren();
-  // 最多人喜歡：愛心前三名（至少 1 個愛心；數量相同時新的在前）
-  const top = all.filter(p => p.likes > 0).sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 3);
+  // 最多人喜歡：愛心前三名。有搜尋或篩選時不顯示，直接列出符合的結果
+  const top = filtering ? [] : all.filter(p => p.likes > 0).sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 3);
   $("topSec").classList.toggle("hidden", !top.length);
-    top.forEach((p, i) => $("top").append(card(p, { rank: i + 1 })));
-  // 其餘貼文
+  top.forEach((p, i) => $("top").append(card(p, { rank: i + 1 })));
   const topIds = new Set(top.map(p => p.id));
-  order = all.filter(p => !topIds.has(p.id));
-  if (sortMode === "likes") order.sort((a, b) => b.likes - a.likes || b.id - a.id);
-  else if (sortMode === "rand") for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  else order.sort((a, b) => b.id - a.id);
+  order = all.filter(p => !topIds.has(p.id) && matches(p));
+  if (sortMode === "rand") for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  else order.sort(SORTS[sortMode] || SORTS.new);
   resetWall(); shown = 0; showMore();
-  $("empty").classList.toggle("hidden", !!all.length);
+  $("resultInfo").textContent = filtering ? `符合 ${order.length} 則` : "";
+  $("clearFilter").classList.toggle("hidden", !filtering);
+  $("empty").textContent = filtering ? "找不到符合的貼文。換個關鍵字，或取消一些標籤試試。" : EMPTY_TEXT;
+  $("empty").classList.toggle("hidden", order.length > 0 || top.length > 0);
 }
 function showMore() {
   order.slice(shown, shown + PAGE).forEach(place);
   shown += PAGE;
   $("more").classList.toggle("hidden", shown >= order.length);
 }
-async function reload() { $("empty").classList.add("hidden"); if (await fetchAll()) render(); }
+async function reload() {
+  $("empty").classList.add("hidden");
+  if (await fetchAll()) {
+    $("tagRowF").classList.toggle("hidden", !hasTags); $("tagField").classList.toggle("hidden", !hasTags);
+    render();
+  }
+}
 $("more").onclick = showMore;
-$("sortbar").onclick = e => {
-  const b = e.target.closest("button[data-s]"); if (!b) return;
-  sortMode = b.dataset.s;
-  document.querySelectorAll("#sortbar button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  render();
-};
+
+// 搜尋、排序、標籤
+let qTimer;
+$("q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => { query = $("q").value.trim().toLowerCase(); render(); }, 200); });
+$("sortSel").onchange = e => { sortMode = e.target.value; render(); };
+$("clearFilter").onclick = () => { selTags.clear(); query = ""; $("q").value = ""; renderFilterChips(); render(); };
+function chips(box, set, onChange, max) {
+  box.replaceChildren(...TAGS.map(t => {
+    const on = set.has(t.name);
+    const b = el("button", { type: "button", class: "tg " + t.c + (on ? " on" : "") }, t.name);
+    b.setAttribute("aria-pressed", String(on));
+    b.onclick = () => {
+      if (on) set.delete(t.name);
+      else { if (max && set.size >= max) { $("upMsg").classList.remove("ok"); $("upMsg").textContent = `最多選 ${max} 個標籤`; return; } set.add(t.name); }
+      onChange();
+    };
+    return b;
+  }));
+}
+function renderFilterChips() { chips($("tagFilter"), selTags, () => { renderFilterChips(); render(); }); }
+function renderPickChips() { chips($("tagPick"), pickedTags, () => { $("upMsg").textContent = ""; renderPickChips(); }, MAX_TAGS); }
 
 // ---------- 上傳（可多選）----------
 const MAX_FILES = 10;
@@ -603,6 +719,7 @@ $("upForm").onsubmit = async e => {
       caption: $("caption").value.trim(),
       path: paths.length > 1 ? JSON.stringify(paths) : paths[0],
       media_type: isVideoName(paths[0]) ? "video" : "image",
+      ...(hasTags && pickedTags.size ? { tags: [...pickedTags] } : {}),
     });
     if (ins.error) throw ins.error;
     picked = []; $("upDlg").close(); reload();
@@ -639,9 +756,10 @@ $("resetCfg").onclick = () => { try { localStorage.removeItem("sb_url"); localSt
 
 (async () => {
   const cfg = getConfig();
-  if (!cfgOk(cfg)) { $("setup").classList.remove("hidden"); $("topSec").classList.add("hidden"); $("allSec").classList.add("hidden"); renderNav(); return; }
+  if (!cfgOk(cfg)) { $("setup").classList.remove("hidden"); $("filters").classList.add("hidden"); $("topSec").classList.add("hidden"); $("allSec").classList.add("hidden"); renderNav(); return; }
   $("resetCfg").classList.toggle("hidden", !cfg.saved);
   sb = supabase.createClient(cfg.url, cfg.key);
+  renderFilterChips(); renderPickChips();
   const { data } = await sb.auth.getSession();
   setMe(data.session);
   reload();
