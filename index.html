@@ -196,6 +196,12 @@
   .phead { display:flex; gap:24px; align-items:center; padding:24px 0 40px; flex-wrap:wrap; }
   .phead .av { --s:96px; }
   .phead h1 { margin:0; font:700 clamp(26px,4vw,38px)/1.3 var(--serif); letter-spacing:.04em; word-break:break-word; }
+  .pnamerow { display:flex; align-items:baseline; gap:4px 16px; flex-wrap:wrap; }
+  .ptag { color:var(--muted); font:500 16px/1.6 var(--serif); word-break:break-word; min-width:0; }
+  .ptag.empty { opacity:.7; font-size:14px; }
+  .about { margin-bottom:48px; }
+  #aboutTxt { margin:0; max-width:40em; white-space:pre-wrap; word-break:break-word; font:500 16px/1.9 var(--serif); }
+  #aboutTxt.empty { color:var(--muted); font-size:15px; }
   .pstats { display:flex; gap:22px; margin-top:4px; color:var(--muted); font-size:15px; flex-wrap:wrap; }
   .pstats b { color:var(--ink); font-weight:700; margin-right:5px; font-variant-numeric:tabular-nums; }
   .pbtns { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
@@ -346,11 +352,15 @@
     <div class="phead">
       <span id="pAv"></span>
       <div>
-        <h1 id="pName"></h1>
+        <div class="pnamerow"><h1 id="pName"></h1><span id="pTag" class="ptag"></span></div>
         <div class="pstats" id="pStats"></div>
         <div class="pbtns" id="pBtns"></div>
       </div>
     </div>
+    <section id="aboutSec" class="about hidden">
+      <div class="sechead"><h2>關於我</h2></div>
+      <p id="aboutTxt"></p>
+    </section>
     <div class="sechead"><h2 id="pTitle">作品</h2><span class="tabs" id="pTabs"></span></div>
     <div id="pFeed" class="wall"></div>
     <div class="empty hidden" id="pEmpty"></div>
@@ -456,6 +466,10 @@
       </div>
     </div>
     <div class="field"><label for="pfName">暱稱（2–20 字）</label><input id="pfName" maxlength="20" autocomplete="nickname"></div>
+    <div id="pfExtra">
+      <div class="field"><label for="pfTag">個性簽名（最多 40 字，會顯示在名字右邊）</label><input id="pfTag" maxlength="40" placeholder="寫一句屬於你的話" autocomplete="off"></div>
+      <div class="field"><label for="pfBio">自我介紹（最多 500 字，會顯示在「關於我」）</label><textarea id="pfBio" rows="5" maxlength="500" placeholder="你是誰？喜歡什麼樣的空間？"></textarea></div>
+    </div>
     <div class="msg" id="pfMsg" role="alert"></div>
     <div class="dlgbtns">
       <button type="button" class="btn text" id="pfCancel">取消</button>
@@ -490,7 +504,7 @@ const MAX_BYTES = 50 * 1024 * 1024;
 const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gif", "webp"];
 const $ = id => document.getElementById(id);
 let sb, me = null, mode = "login", view = "home";
-let hasV2 = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
+let hasV2 = true, hasV4 = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
 let followingSet = new Set(), unread = 0, dmUnread = 0;
 
 // 標籤與顏色：y=黃、p=紫、b=藍
@@ -530,7 +544,7 @@ function zh(msg = "") {
   if (/valid email|invalid format/i.test(msg)) return "Email 格式不正確";
   if (/Failed to fetch|NetworkError/i.test(msg)) return "網路連線失敗";
   if (/duplicate key|unique constraint/i.test(msg)) return "這個暱稱已被使用";
-  if (/schema cache|does not exist/i.test(msg)) return "資料庫還沒更新：請先到 Supabase 執行 features2.sql";
+  if (/schema cache|does not exist/i.test(msg)) return "資料庫還沒更新：請先到 Supabase 執行最新的 SQL 檔";
   if (/row-level security|permission denied/i.test(msg)) return "沒有權限執行這個操作";
   return msg || "發生錯誤";
 }
@@ -1187,16 +1201,23 @@ async function openPostById(id, what, focusId) {
 let prof = null, profPosts = [], profReq = 0;
 const stat = (label, n) => el("span", {}, el("b", {}, n == null ? "–" : String(n)), label);
 
+async function fetchProfile(id) {
+  const cols = ["id", "username"]; if (hasV2) cols.push("avatar_url"); if (hasV4) cols.push("tagline", "bio");
+  const r = await sb.from("profiles").select(cols.join(",")).eq("id", id).maybeSingle();
+  if (r.error && hasV4 && /tagline|bio/i.test(r.error.message)) { hasV4 = false; return fetchProfile(id); }   // 還沒執行 features4.sql
+  return r;
+}
 async function showProfile(id) {
   showView("profile");
   const req = ++profReq;
   $("pAv").replaceChildren(); $("pName").textContent = "載入中…"; $("pStats").replaceChildren(); $("pBtns").replaceChildren();
   $("pTabs").replaceChildren(); $("pFeed").replaceChildren(); $("pEmpty").classList.add("hidden");
-  const r = await sb.from("profiles").select(hasV2 ? "id,username,avatar_url" : "id,username").eq("id", id).maybeSingle();
+  $("pTag").textContent = ""; $("aboutSec").classList.add("hidden");
+  const r = await fetchProfile(id);
   if (req !== profReq) return;
   if (!r.data) { $("pName").textContent = "找不到這位使用者"; return; }
   const keep = prof && prof.id === id ? prof.tab : "works";
-  prof = { id: r.data.id, username: r.data.username, avatar: r.data.avatar_url || null, self: !!me && me.id === id, tab: keep, posts: null, fans: null, fol: null };
+  prof = { id: r.data.id, username: r.data.username, avatar: r.data.avatar_url || null, tagline: r.data.tagline || "", bio: r.data.bio || "", self: !!me && me.id === id, tab: keep, posts: null, fans: null, fol: null };
   if (!prof.self) prof.tab = "works";
   renderProfileHead();
   loadCounts();
@@ -1206,6 +1227,11 @@ function renderProfileHead() {
   const u = prof;
   $("pAv").replaceChildren(avatarEl(u.username, avUrl(u.avatar), 96));
   $("pName").textContent = u.username;
+  const tg = $("pTag"); tg.classList.toggle("empty", !u.tagline && hasV4);
+  tg.textContent = !hasV4 ? "" : u.tagline || (u.self ? "還沒有個性簽名，按「編輯個人資料」寫一句" : "");
+  $("aboutSec").classList.toggle("hidden", !hasV4);
+  const ab = $("aboutTxt"); ab.classList.toggle("empty", !u.bio);
+  ab.textContent = u.bio || (u.self ? "還沒有自我介紹。按「編輯個人資料」，寫一段讓大家認識你。" : "這位使用者還沒有寫自我介紹。");
   $("pStats").replaceChildren(stat("作品", u.posts), ...(hasV2 ? [stat("粉絲", u.fans), stat("追蹤中", u.fol)] : []));
   const bx = $("pBtns"); bx.replaceChildren();
   if (u.self) {
@@ -1284,6 +1310,8 @@ function renderPfAv() {
 }
 function openProfileEdit() {
   pfAvatar = undefined; $("pfName").value = me.username; $("pfMsg").textContent = "";
+  $("pfExtra").classList.toggle("hidden", !hasV4);
+  $("pfTag").value = prof?.self ? prof.tagline : ""; $("pfBio").value = prof?.self ? prof.bio : "";
   renderPfAv(); $("pfDlg").showModal();
 }
 async function prepareAvatar(f) {   // 取正中間的正方形，縮成 256 像素
@@ -1309,7 +1337,7 @@ $("pfCancel").onclick = () => $("pfDlg").close();
 $("pfName").addEventListener("input", renderPfAv);
 $("pfForm").onsubmit = async e => {
   e.preventDefault();
-  const m = $("pfMsg"), name = $("pfName").value.trim(); m.textContent = "";
+  const m = $("pfMsg"), name = $("pfName").value.trim(), tagline = $("pfTag").value.trim(), bio = $("pfBio").value.trim(); m.textContent = "";
   let up = null;
   $("pfSubmit").disabled = true;
   try {
@@ -1326,7 +1354,7 @@ $("pfForm").onsubmit = async e => {
       if (u.error) throw u.error;
       path = up;
     } else if (pfAvatar === null) path = null;
-    const r = await sb.from("profiles").update({ username: name, avatar_url: path }).eq("id", me.id).select("id");
+    const r = await sb.from("profiles").update({ username: name, avatar_url: path, ...(hasV4 ? { tagline, bio } : {}) }).eq("id", me.id).select("id");
     if (r.error || !r.data?.length) { if (up) await sb.storage.from("media").remove([up]); throw r.error || new Error("儲存失敗"); }
     if (me.avatar && me.avatar !== path) sb.storage.from("media").remove([me.avatar]);
     me.username = name; me.avatar = path;
