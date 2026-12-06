@@ -212,6 +212,48 @@
   #toast.show { opacity:1; }
   #lb .byuser { color:inherit; font:inherit; }
 
+  /* ---------- 留言回覆、@標註、私訊 ---------- */
+  #cdlg { width:min(92vw,520px); }
+  .cmh { display:flex; align-items:center; gap:8px; }
+  .cmh .byuser b { font-weight:500; margin:0; }
+  .cmh time { margin:0; }
+  .cmt { margin:2px 0 0 30px; white-space:pre-wrap; word-break:break-word; }
+  .cma { margin:0 0 0 22px; display:flex; }
+  .cma .btn { padding:2px 8px; font-size:13px; }
+  .cform .btn, #mForm .btn { white-space:nowrap; flex:none; }
+  .cform input { min-width:0; flex:1; }
+  .cm.reply { margin-left:30px; padding-left:12px; border-left:2px solid var(--line); }
+  .cm.flash { animation:flash 2.2s ease; }
+  @keyframes flash { 0%,60% { background:rgba(79,95,70,.24); } 100% { background:transparent; } }
+  .mention { color:var(--moss); font-weight:500; }
+  .mention.link { cursor:pointer; }
+  .mention.link:hover { text-decoration:underline; text-underline-offset:3px; }
+  .replybar { display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:6px 10px; background:var(--wall); border-radius:2px; font-size:13px; color:var(--muted); }
+  .replybar button { background:none; border:0; color:inherit; padding:2px 6px; }
+  .cwrap { position:relative; }
+  .mbox { position:absolute; left:0; right:0; bottom:100%; margin-bottom:6px; background:var(--plaster); border:1px solid var(--line); border-radius:4px; box-shadow:0 6px 20px rgba(0,0,0,.18); z-index:3; overflow:hidden; }
+  .mbox button { display:flex; align-items:center; gap:10px; width:100%; padding:8px 12px; background:none; border:0; text-align:left; }
+  .mbox button:hover, .mbox button.on { background:var(--wall); }
+  #mdlg { width:min(94vw,520px); padding:22px 22px 18px; }
+  .mhead { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .mhead h2 { margin:0; flex:1; min-width:0; font-size:21px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mhead .btn { padding:6px 10px; }
+  #mList { max-height:60vh; overflow:auto; margin:0 -8px; }
+  .conv { display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:none; border:0; border-radius:4px; padding:10px 8px; color:inherit; }
+  .conv:hover { background:var(--wall); }
+  .conv .col { flex:1; min-width:0; }
+  .conv .nm { font-weight:500; font-size:15px; }
+  .conv .sn { color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .conv time { color:var(--muted); font-size:12px; flex:none; }
+  .dot { min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--wine); color:#fff; font:700 11px/18px var(--sans); text-align:center; flex:none; }
+  #mMsgs { height:min(52vh,420px); overflow:auto; display:flex; flex-direction:column; gap:8px; padding:4px 2px 8px; }
+  .bub { max-width:78%; padding:8px 12px; border-radius:14px; font-size:14px; line-height:1.55; white-space:pre-wrap; word-break:break-word; background:var(--wall); align-self:flex-start; }
+  .bub.mine { align-self:flex-end; background:var(--moss); color:var(--moss-ink); }
+  .bub time { display:block; font-size:11px; opacity:.65; margin-top:2px; }
+  #mForm { display:flex; gap:10px; align-items:flex-end; margin-top:10px; }
+  #mInput { margin:0; resize:none; flex:1; max-height:120px; }
+  .nomsg { color:var(--muted); font-size:14px; margin:auto; text-align:center; padding:0 12px; }
+
   #setup { background:var(--plaster); padding:22px; margin:32px 0; border-radius:4px; }
   #setup p { color:var(--muted); margin:6px 0 16px; }
 
@@ -339,10 +381,14 @@
 <dialog id="cdlg">
   <h2>留言</h2>
   <div id="clist"></div>
-  <form id="cform" class="cform">
-    <input id="cinput" placeholder="留下留言" maxlength="500" aria-label="留言">
-    <button class="btn solid">送出</button>
-  </form>
+  <div id="replyBar" class="replybar hidden"><span id="replyTxt"></span><button type="button" id="replyX" aria-label="取消回覆">✕</button></div>
+  <div class="cwrap">
+    <div id="mbox" class="mbox hidden" role="listbox"></div>
+    <form id="cform" class="cform">
+      <input id="cinput" placeholder="留言，輸入 @ 標註別人" maxlength="500" aria-label="留言" autocomplete="off">
+      <button class="btn solid">送出</button>
+    </form>
+  </div>
   <div class="dlgbtns"><button type="button" class="btn text" id="cclose">關閉</button></div>
 </dialog>
 
@@ -381,6 +427,22 @@
   <h2>通知</h2>
   <div id="nlist"></div>
   <div class="dlgbtns"><button type="button" class="btn text" id="nclose">關閉</button></div>
+</dialog>
+
+<dialog id="mdlg">
+  <div class="mhead">
+    <button type="button" class="btn text hidden" id="mBack">‹ 返回</button>
+    <h2 id="mTitle">私訊</h2>
+    <button type="button" class="btn text" id="mClose">關閉</button>
+  </div>
+  <div id="mList"></div>
+  <div id="mChat" class="hidden">
+    <div id="mMsgs"></div>
+    <form id="mForm">
+      <textarea id="mInput" rows="1" maxlength="1000" placeholder="輸入訊息（Enter 送出）" aria-label="訊息"></textarea>
+      <button class="btn solid" id="mSend">送出</button>
+    </form>
+  </div>
 </dialog>
 
 <dialog id="pfDlg">
@@ -429,7 +491,7 @@ const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gi
 const $ = id => document.getElementById(id);
 let sb, me = null, mode = "login", view = "home";
 let hasV2 = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
-let followingSet = new Set(), unread = 0;
+let followingSet = new Set(), unread = 0, dmUnread = 0;
 
 // 標籤與顏色：y=黃、p=紫、b=藍
 const TAGS = [
@@ -447,6 +509,7 @@ const CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38
 
 const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
 const BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+const MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>';
 const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
 
 function el(tag, props = {}, ...kids) {
@@ -516,6 +579,12 @@ function renderNav() {
   if (!sb) { $("banner").classList.add("hidden"); return; }
   if (me) {
     nav.append(btn("發布空間", "solid", openUpload));
+    if (hasV2 && hasV3) {
+      const mail = el("button", { class: "iconbtn", type: "button", onclick: openInbox });
+      mail.innerHTML = MAIL; mail.setAttribute("aria-label", "私訊");
+      mail.append(el("span", { class: "badge hidden", id: "dmBadge" }));
+      nav.append(mail);
+    }
     if (hasV2) {
       const bell = el("button", { class: "iconbtn", type: "button", onclick: openNotifs });
       bell.innerHTML = BELL; bell.setAttribute("aria-label", "通知");
@@ -717,34 +786,142 @@ async function sharePost(p) {
   try { await navigator.clipboard.writeText(url); toast("已複製連結"); }
   catch { prompt("複製這個連結：", url); }
 }
-const commentEl = c => el("div", { class: "cm" }, el("b", {}, c.profiles?.username || "?"), c.text, el("time", {}, fmt(c.created_at)));
-
+// ---------- 留言（可回覆、可 @ 標註）----------
 // 留言：點留言圖示會開一個視窗，這樣卡片大小不會被撐開
-let curPost = null;
-async function openComments(p, onChange) {
+let curPost = null, replyTo = null, hasV3 = true;   // hasV3：資料庫有沒有執行 features3.sql（回覆、標註、私訊）
+const known = new Map();                             // 小寫暱稱 → 使用者 id，讓 @名字 可以點進主頁
+const MENTION = /@([A-Za-z0-9_一-鿿-]{2,20})/g;
+
+function mentionize(text) {
+  const out = []; let last = 0;
+  for (const m of text.matchAll(MENTION)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const id = known.get(m[1].toLowerCase());
+    out.push(el("span", { class: "mention" + (id ? " link" : ""), ...(id ? { onclick: () => { $("cdlg").close(); go("u/" + id); } } : {}) }, m[0]));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+function commentEl(c) {
+  const mine = me && c.user_id === me.id;
+  const head = el("div", { class: "cmh" },
+    el("button", { class: "byuser", type: "button", onclick: () => { $("cdlg").close(); go("u/" + c.user_id); } }, avatarEl(c.username, avUrl(c.avatar), 22), el("b", {}, c.username)),
+    el("time", {}, fmt(c.created_at)));
+  const acts = el("div", { class: "cma" },
+    hasV3 ? btn("回覆", "text", () => startReply(c)) : "",
+    mine ? btn("刪除", "text", () => delComment(c)) : "");
+  const n = el("div", { class: "cm" + (c.isReply ? " reply" : "") }, head, el("div", { class: "cmt" }, mentionize(c.text)), acts);
+  n.dataset.cid = c.id;
+  return n;
+}
+function startReply(c) {
+  replyTo = { id: c.id, name: c.username };
+  $("replyTxt").textContent = "回覆 @" + c.username;
+  $("replyBar").classList.remove("hidden");
+  const inp = $("cinput"); if (!inp.value.trim()) inp.value = "@" + c.username + " ";
+  inp.focus();
+}
+function clearReply() { replyTo = null; $("replyBar").classList.add("hidden"); }
+$("replyX").onclick = () => { clearReply(); $("cinput").focus(); };
+
+async function loadComments(focusId) {
+  const p = curPost.p;
+  let r = await sb.from("comments").select("id,text,created_at,parent_id,user_id,profiles!comments_user_id_fkey(username,avatar_url)").eq("post_id", p.id).order("id");
+  if (r.error && /parent_id|avatar_url/i.test(r.error.message)) {
+    if (/parent_id/i.test(r.error.message)) hasV3 = false;
+    r = await sb.from("comments").select("id,text,created_at,user_id,profiles!comments_user_id_fkey(username)").eq("post_id", p.id).order("id");
+  }
+  if (curPost?.p !== p) return;
+  const box = $("clist"); box.replaceChildren();
+  if (r.error) return box.append(el("div", { class: "cm muted" }, "載入失敗：" + zh(r.error.message)));
+  const list = r.data.map(x => ({ id: x.id, text: x.text, created_at: x.created_at, parent_id: x.parent_id || null, user_id: x.user_id,
+    username: x.profiles?.username || "?", avatar: x.profiles?.avatar_url || null }));
+  list.forEach(c => known.set(c.username.toLowerCase(), c.user_id));
+  known.set(p.username.toLowerCase(), p.user_id); if (me) known.set(me.username.toLowerCase(), me.id);
+  const byId = new Map(list.map(c => [c.id, c]));
+  const rootOf = c => { let x = c, n = 0; while (x.parent_id && byId.has(x.parent_id) && n++ < 50) x = byId.get(x.parent_id); return x; };
+  const roots = list.filter(c => !c.parent_id || !byId.has(c.parent_id)), kids = new Map();
+  list.filter(c => !roots.includes(c)).forEach(c => { const k = rootOf(c).id; (kids.get(k) || kids.set(k, []).get(k)).push(c); });
+  if (!list.length) box.append(el("div", { class: "cm muted" }, "還沒有留言。"));
+  roots.forEach(c => { box.append(commentEl(c)); (kids.get(c.id) || []).forEach(k => box.append(commentEl({ ...k, isReply: true }))); });
+  p.comments = list.length; curPost.onChange();
+  if (focusId) {
+    const t = box.querySelector(`[data-cid="${focusId}"]`);
+    if (t) { t.scrollIntoView({ block: "center" }); t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 2200); }
+    else toast("找不到這則留言，可能已經刪除");
+  }
+}
+async function openComments(p, onChange, focusId) {
   curPost = { p, onChange };
+  clearReply(); hideMentions();
   $("clist").replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
   $("cinput").value = "";
+  $("cinput").placeholder = hasV3 ? "留言，輸入 @ 標註別人" : "留下留言";
   $("cdlg").showModal();
-  const { data, error } = await sb.from("comments").select("id,text,created_at,profiles!comments_user_id_fkey(username)").eq("post_id", p.id).order("id");
-  if (curPost?.p !== p) return;
-  $("clist").replaceChildren();
-  if (error) return $("clist").append(el("div", { class: "cm muted" }, "載入失敗：" + zh(error.message)));
-  if (!data.length) $("clist").append(el("div", { class: "cm muted", id: "cnone" }, "還沒有留言。"));
-  data.forEach(c => $("clist").append(commentEl(c)));
+  await loadComments(focusId);
+  $("cinput").placeholder = hasV3 ? "留言，輸入 @ 標註別人" : "留下留言";
+}
+async function delComment(c) {
+  if (!confirm("確定刪除這則留言？對它的回覆也會一起刪除。")) return;
+  const r = await sb.from("comments").delete().eq("id", c.id).select("id");
+  if (r.error) return alert(zh(r.error.message));
+  if (!r.data?.length) return alert("刪除失敗");
+  clearReply(); await loadComments();
 }
 $("cclose").onclick = () => $("cdlg").close();
+$("cdlg").addEventListener("close", () => { clearReply(); hideMentions(); });
 $("cform").onsubmit = async e => {
   e.preventDefault();
   if (!me) { $("cdlg").close(); return openAuth("login"); }
   const text = $("cinput").value.trim(); if (!text || !curPost) return;
-  const { p, onChange } = curPost;
-  const { data, error } = await sb.from("comments").insert({ post_id: p.id, text }).select("id,text,created_at").single();
+  const row = { post_id: curPost.p.id, text };
+  if (replyTo && hasV3) row.parent_id = replyTo.id;
+  hideMentions();
+  const { data, error } = await sb.from("comments").insert(row).select("id").single();
   if (error) return alert(zh(error.message));
-  $("cnone")?.remove();
-  $("clist").append(commentEl({ ...data, profiles: { username: me.username } }));
-  $("cinput").value = ""; p.comments++; onChange();
+  $("cinput").value = ""; clearReply();
+  await loadComments(data.id);
 };
+
+// 輸入 @ 時，列出符合的帳號讓你點選
+let mTimer, mItems = [], mSel = 0;
+function hideMentions() { $("mbox").classList.add("hidden"); mItems = []; }
+function pickMention(u) {
+  const inp = $("cinput"), pos = inp.selectionStart, before = inp.value.slice(0, pos), after = inp.value.slice(pos);
+  const nb = before.replace(/@[A-Za-z0-9_一-鿿-]{0,20}$/, "@" + u.username + " ");
+  inp.value = nb + after; inp.setSelectionRange(nb.length, nb.length); inp.focus();
+  known.set(u.username.toLowerCase(), u.id); hideMentions();
+}
+function paintMentions() {
+  const box = $("mbox");
+  box.replaceChildren(...mItems.map((u, i) => {
+    const b = el("button", { type: "button", class: i === mSel ? "on" : "" }, avatarEl(u.username, avUrl(u.avatar_url), 26), u.username);
+    b.addEventListener("mousedown", e => { e.preventDefault(); pickMention(u); });   // mousedown 才不會讓輸入框失去焦點
+    return b;
+  }));
+  box.classList.toggle("hidden", !mItems.length);
+}
+$("cinput").addEventListener("input", () => {
+  const inp = $("cinput"), before = inp.value.slice(0, inp.selectionStart);
+  const m = before.match(/(?:^|\s)@([A-Za-z0-9_一-鿿-]{0,20})$/);
+  if (!m || !hasV3 || !me) return hideMentions();
+  const prefix = m[1]; clearTimeout(mTimer);
+  mTimer = setTimeout(async () => {
+    const r = await sb.from("profiles").select("id,username,avatar_url").ilike("username", prefix.replace(/[%_\\]/g, "\\$&") + "%").order("username").limit(5);
+    const now = $("cinput").value.slice(0, $("cinput").selectionStart).match(/(?:^|\s)@([A-Za-z0-9_一-鿿-]{0,20})$/);
+    if (!now || now[1] !== prefix) return;
+    mItems = (r.data || []).filter(u => u.id !== me.id); mSel = 0; paintMentions();
+  }, 150);
+});
+$("cinput").addEventListener("keydown", e => {
+  if ($("mbox").classList.contains("hidden") || !mItems.length) return;
+  if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); pickMention(mItems[mSel]); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); mSel = (mSel + 1) % mItems.length; paintMentions(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); mSel = (mSel - 1 + mItems.length) % mItems.length; paintMentions(); }
+  else if (e.key === "Escape") { e.preventDefault(); hideMentions(); }
+});
+$("cinput").addEventListener("blur", () => setTimeout(hideMentions, 150));
 
 // ---------- 讀取、排序、排版 ----------
 let all = [], order = [], shown = 0, sortMode = "new";
@@ -997,11 +1174,11 @@ function route() {
 window.addEventListener("hashchange", route);
 $("pBack").onclick = () => go("/");
 
-async function openPostById(id, what) {
+async function openPostById(id, what, focusId) {
   let p = all.find(x => x.id === id) || profPosts.find(x => x.id === id);
   if (!p) { const r = await selectPosts(q => q.eq("id", id)); p = r.data?.[0]; }
   if (!p) return toast("找不到這則貼文，可能已經刪除");
-  if (what === "comments") return openComments(p, () => {});
+  if (what === "comments") return openComments(p, () => {}, focusId);
   if ($("lb").open) $("lb").close();
   openGallery(p, 0);
 }
@@ -1031,10 +1208,14 @@ function renderProfileHead() {
   $("pName").textContent = u.username;
   $("pStats").replaceChildren(stat("作品", u.posts), ...(hasV2 ? [stat("粉絲", u.fans), stat("追蹤中", u.fol)] : []));
   const bx = $("pBtns"); bx.replaceChildren();
-  if (u.self) bx.append(btn("編輯個人資料", "line", openProfileEdit), btn("登出", "text", () => sb.auth.signOut()));
-  else if (hasV2) {
+  if (u.self) {
+    bx.append(btn("編輯個人資料", "line", openProfileEdit));
+    if (hasV2 && hasV3) bx.append(btn(dmUnread ? `我的私訊（${dmUnread}）` : "我的私訊", "line", openInbox));
+    bx.append(btn("登出", "text", () => sb.auth.signOut()));
+  } else if (hasV2) {
     const f = followingSet.has(u.id);
     bx.append(btn(f ? "追蹤中" : "追蹤", f ? "line" : "solid", e => toggleFollow(u.id, e.currentTarget)));
+    if (hasV3) bx.append(btn("私訊", "line", () => { if (requireLogin()) openChat({ id: u.id, username: u.username, avatar: u.avatar }); }));
   }
   const tabs = $("pTabs"); tabs.replaceChildren();
   if (u.self && hasV2) {
@@ -1180,22 +1361,31 @@ $("epForm").onsubmit = async e => {
 };
 
 // ---------- 通知 ----------
-const NTEXT = { like: "對你的作品按了愛心", comment: "在你的作品留言", follow: "開始追蹤你", post: "發布了新作品" };
+const NTEXT = { like: "對你的作品按了愛心", comment: "在你的作品留言", follow: "開始追蹤你", post: "發布了新作品", reply: "回覆了你的留言", mention: "在留言中標註了你" };
 function paintBadge() {
-  const b = $("badge"); if (!b) return;
-  b.textContent = unread > 99 ? "99+" : String(unread); b.classList.toggle("hidden", !unread);
+  for (const [id, n] of [["badge", unread], ["dmBadge", dmUnread]]) {
+    const b = $(id); if (!b) continue;
+    b.textContent = n > 99 ? "99+" : String(n); b.classList.toggle("hidden", !n);
+  }
 }
 async function refreshBadge() {
   if (!me || !hasV2 || !sb) return;
   const r = await sb.from("notifications").select("*", { count: "exact", head: true }).eq("user_id", me.id).eq("read", false);
-  if (r.error) return;
-  unread = r.count || 0; paintBadge();
+  if (!r.error) unread = r.count || 0;
+  if (hasV3) {
+    const m = await sb.from("messages").select("*", { count: "exact", head: true }).eq("recipient_id", me.id).is("read_at", null);
+    if (m.error) { if (/schema cache|does not exist|relation/i.test(m.error.message)) { hasV3 = false; renderNav(); } }
+    else dmUnread = m.count || 0;
+  }
+  paintBadge();
 }
 async function openNotifs() {
   $("nlist").replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
   $("ndlg").showModal();
-  const r = await sb.from("notifications").select("id,type,post_id,read,created_at,actor:profiles!notifications_actor_id_fkey(id,username,avatar_url)")
-    .eq("user_id", me.id).order("id", { ascending: false }).limit(30);
+  const nq = cols => sb.from("notifications").select(cols).eq("user_id", me.id).order("id", { ascending: false }).limit(30);
+  const actor = "actor:profiles!notifications_actor_id_fkey(id,username,avatar_url)";
+  let r = await nq("id,type,post_id,comment_id,read,created_at," + actor);
+  if (r.error && /comment_id/i.test(r.error.message)) r = await nq("id,type,post_id,read,created_at," + actor);   // 還沒執行 features3.sql
   const box = $("nlist"); box.replaceChildren();
   if (r.error) return box.append(el("div", { class: "cm muted" }, "載入失敗：" + zh(r.error.message)));
   if (!r.data.length) return box.append(el("div", { class: "cm muted" }, "還沒有通知。有人按愛心、留言或追蹤你，會顯示在這裡。"));
@@ -1204,7 +1394,7 @@ async function openNotifs() {
     box.append(el("button", { type: "button", class: "nitem" + (n.read ? "" : " unread"), onclick: () => {
       $("ndlg").close();
       if (n.type === "follow") go("u/" + a.id);
-      else if (n.type === "comment") openPostById(n.post_id, "comments");
+      else if (["comment", "reply", "mention"].includes(n.type)) openPostById(n.post_id, "comments", n.comment_id);   // 跳到那一則留言
       else go("p/" + n.post_id);
     } }, avatarEl(a.username, avUrl(a.avatar_url), 36),
       el("span", { class: "t" }, el("b", {}, a.username + " "), NTEXT[n.type] || ""),
@@ -1214,6 +1404,97 @@ async function openNotifs() {
   if (ids.length) { await sb.from("notifications").update({ read: true }).in("id", ids); unread = Math.max(0, unread - ids.length); paintBadge(); }
 }
 $("nclose").onclick = () => $("ndlg").close();
+
+// ---------- 私訊（只傳文字）----------
+const dm = { partner: null, lastId: 0, timer: null };
+const MSG_COLS = "id,sender_id,recipient_id,body,created_at,read_at";
+const nomsg = t => el("div", { class: "nomsg" }, t);
+function dmStop() { clearInterval(dm.timer); dm.timer = null; }
+
+async function openInbox() {
+  dmStop(); dm.partner = null;
+  $("mTitle").textContent = "私訊"; $("mBack").classList.add("hidden");
+  $("mChat").classList.add("hidden"); $("mList").classList.remove("hidden");
+  if (!$("mdlg").open) $("mdlg").showModal();
+  await loadInbox();
+}
+async function loadInbox() {
+  const box = $("mList");
+  box.replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
+  const r = await sb.from("messages").select(MSG_COLS).or(`sender_id.eq.${me.id},recipient_id.eq.${me.id}`).order("id", { ascending: false }).limit(300);
+  if (dm.partner) return;                       // 載入期間已經點進某個對話
+  box.replaceChildren();
+  if (r.error) return box.append(el("div", { class: "cm muted" }, "載入失敗：" + zh(r.error.message)));
+  const convs = new Map();
+  for (const m of r.data) {
+    const other = m.sender_id === me.id ? m.recipient_id : m.sender_id;
+    let c = convs.get(other); if (!c) convs.set(other, c = { id: other, last: m, unread: 0 });
+    if (m.recipient_id === me.id && !m.read_at) c.unread++;
+  }
+  if (!convs.size) return box.append(el("div", { class: "cm muted" }, "還沒有私訊。到別人的主頁按「私訊」就能開始聊天。"));
+  const pr = await sb.from("profiles").select("id,username,avatar_url").in("id", [...convs.keys()]);
+  const who = new Map((pr.data || []).map(u => [u.id, u]));
+  if (dm.partner) return;
+  convs.forEach(c => {
+    const u = who.get(c.id) || { id: c.id, username: "?", avatar_url: null };
+    const mine = c.last.sender_id === me.id;
+    box.append(el("button", { type: "button", class: "conv", onclick: () => openChat({ id: u.id, username: u.username, avatar: u.avatar_url }) },
+      avatarEl(u.username, avUrl(u.avatar_url), 40),
+      el("span", { class: "col" }, el("div", { class: "nm" }, u.username), el("div", { class: "sn" }, (mine ? "你：" : "") + c.last.body)),
+      el("time", {}, fmt(c.last.created_at)),
+      c.unread ? el("span", { class: "dot" }, String(c.unread)) : ""));
+  });
+}
+
+async function openChat(u) {
+  if (u.id === me.id) return;
+  dmStop(); dm.partner = u; dm.lastId = 0;
+  $("mTitle").textContent = u.username; $("mBack").classList.remove("hidden");
+  $("mList").classList.add("hidden"); $("mChat").classList.remove("hidden");
+  $("mMsgs").replaceChildren(nomsg("載入中…")); $("mInput").value = "";
+  if (!$("mdlg").open) $("mdlg").showModal();
+  await syncChat(true);
+  dm.timer = setInterval(() => { if (!document.hidden) syncChat(false); }, 5000);   // 對話開著時每 5 秒看一次有沒有新訊息
+  $("mInput").focus();
+}
+async function syncChat(first) {
+  const partner = dm.partner; if (!partner) return;
+  const a = me.id, b = partner.id;
+  const r = await sb.from("messages").select(MSG_COLS)
+    .or(`and(sender_id.eq.${a},recipient_id.eq.${b}),and(sender_id.eq.${b},recipient_id.eq.${a})`).order("id", { ascending: false }).limit(100);
+  if (dm.partner !== partner) return;
+  const box = $("mMsgs");
+  if (r.error) { if (first) box.replaceChildren(nomsg("載入失敗：" + zh(r.error.message))); return; }
+  const list = r.data.slice().reverse(), last = list.length ? list[list.length - 1].id : 0;
+  if (!first && last === dm.lastId) return;     // 沒有新訊息就不重畫
+  const atBottom = first || box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  dm.lastId = last;
+  box.replaceChildren(...(list.length ? list.map(m => el("div", { class: "bub" + (m.sender_id === me.id ? " mine" : "") }, m.body, el("time", {}, fmt(m.created_at))))
+    : [nomsg("還沒有訊息。打個招呼吧。")]));
+  if (atBottom) box.scrollTop = box.scrollHeight;
+  if (list.some(m => m.recipient_id === me.id && !m.read_at)) {
+    await sb.from("messages").update({ read_at: new Date().toISOString() }).eq("recipient_id", me.id).eq("sender_id", b).is("read_at", null);
+    refreshBadge();
+  }
+}
+$("mForm").onsubmit = async e => {
+  e.preventDefault();
+  const body = $("mInput").value.trim(), partner = dm.partner;
+  if (!body || !partner) return;
+  $("mSend").disabled = true;
+  const r = await sb.from("messages").insert({ recipient_id: partner.id, body }).select("id").single();
+  $("mSend").disabled = false;
+  if (r.error) return alert(zh(r.error.message));
+  $("mInput").value = ""; $("mInput").style.height = "";
+  await syncChat(false); $("mMsgs").scrollTop = $("mMsgs").scrollHeight;
+};
+$("mInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("mForm").requestSubmit(); }   // 輸入法選字時的 Enter 不送出
+});
+$("mInput").addEventListener("input", () => { const t = $("mInput"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px"; });
+$("mBack").onclick = () => openInbox();
+$("mClose").onclick = () => $("mdlg").close();
+$("mdlg").addEventListener("close", () => { dmStop(); dm.partner = null; refreshBadge(); });
 setInterval(() => { if (!document.hidden) refreshBadge(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshBadge(); });
 
