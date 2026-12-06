@@ -191,7 +191,7 @@
   .acts .bm.on { color:var(--moss); }
   .acts .bm.on svg { fill:currentColor; }
   .manage { display:flex; gap:2px; margin:2px 0 0 -10px; }
-  .manage .btn { padding:4px 10px; font-size:13px; }
+  .manage .btn { padding:4px 10px; font-size:13px; white-space:nowrap; }
   .back { padding-left:0; margin-top:26px; }
   .phead { display:flex; gap:24px; align-items:center; padding:24px 0 40px; flex-wrap:wrap; }
   .phead .av { --s:96px; }
@@ -244,6 +244,8 @@
   .mhead { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
   .mhead h2 { margin:0; flex:1; min-width:0; font-size:21px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mhead .btn { padding:6px 10px; }
+  .mhead .byuser { max-width:100%; }
+  .mhead .byuser .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #mList { max-height:60vh; overflow:auto; margin:0 -8px; }
   .conv { display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:none; border:0; border-radius:4px; padding:10px 8px; color:inherit; }
   .conv:hover { background:var(--wall); }
@@ -276,6 +278,7 @@
     .cap { font-size:14px; margin:4px 0 6px; }
     .by .when { display:none; }
     .acts { margin-left:-6px; }
+    .manage { margin-left:-6px; flex-wrap:wrap; } .manage .btn { padding:4px 6px; }
     .acts button { padding:6px 4px; gap:4px; }
     .phead { gap:16px; padding-bottom:28px; } .phead .av { --s:72px; }
     .pstats { gap:16px; }
@@ -504,7 +507,7 @@ const MAX_BYTES = 50 * 1024 * 1024;
 const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gif", "webp"];
 const $ = id => document.getElementById(id);
 let sb, me = null, mode = "login", view = "home";
-let hasV2 = true, hasV4 = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
+let hasV2 = true, hasV4 = true, hasPin = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
 let followingSet = new Set(), unread = 0, dmUnread = 0;
 
 // 標籤與顏色：y=黃、p=紫、b=藍
@@ -720,6 +723,7 @@ function card(p, o = {}) {
     media.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGallery(p, 0); } };
   }
   if (multi) media.append(el("span", { class: "count" }, "共 " + list.length + " 項"));
+  if (o.pinned && p.pinned_at) media.append(el("span", { class: "tag" }, "置頂"));
   if (o.rank) media.append(el("span", { class: "tag" }, "第" + "一二三四五六七八九十"[o.rank - 1] + "名"));
 
   const heart = el("button", { class: "heart" });
@@ -776,6 +780,7 @@ function card(p, o = {}) {
     el("p", { class: "cap" }, p.caption || ""), acts);
   if (o.manage) {
     info.append(el("div", { class: "manage" },
+      hasPin ? btn(p.pinned_at ? "取消置頂" : "置頂", "text", () => togglePin(p)) : "",
       btn("編輯", "text", () => openEdit(p)),
       btn("刪除", "text", async () => {
         if (!confirm("確定刪除這則貼文？")) return;
@@ -948,13 +953,14 @@ let hot = [], topMode = "week", feedMode = "all";
 // 讀貼文（附上發布者、愛心數、留言數，登入時還有「我按過愛心／收藏」）。apply 用來加條件
 async function selectPosts(apply) {
   const base = "id,user_id,caption,path,media_type,created_at,";
-  let tags = hasTags, v2 = hasV2, r;
-  for (let i = 0; i < 3; i++) {
-    const cols = base + (tags ? "tags," : "") + `profiles!posts_user_id_fkey(username${v2 ? ",avatar_url" : ""}),likes(count),comments(count)`;
+  let tags = hasTags, v2 = hasV2, pin = hasPin, r;
+  for (let i = 0; i < 4; i++) {
+    const cols = base + (tags ? "tags," : "") + (pin ? "pinned_at," : "") + `profiles!posts_user_id_fkey(username${v2 ? ",avatar_url" : ""}),likes(count),comments(count)`;
     r = await apply(sb.from("posts").select(cols));
     if (!r.error) break;
     const m = r.error.message;
     if (v2 && /avatar_url/i.test(m)) { v2 = false; hasV2 = false; }          // 還沒執行 features2.sql
+    else if (pin && /pinned_at/i.test(m)) { pin = false; hasPin = false; }    // 還沒執行 features5.sql
     else if (tags && /tags/i.test(m)) { tags = false; hasTags = false; }      // 還沒執行 tags.sql
     else break;
   }
@@ -969,11 +975,14 @@ async function selectPosts(apply) {
     ]);
     liked = new Set((a.data || []).map(x => x.post_id)); saved = new Set((b.data || []).map(x => x.post_id));
   }
-  const data = rows.map(row => ({ ...row, tags: row.tags || [], username: row.profiles?.username || "?", avatar: row.profiles?.avatar_url || null,
+  const data = rows.map(row => ({ ...row, tags: row.tags || [], pinned_at: row.pinned_at || null, username: row.profiles?.username || "?", avatar: row.profiles?.avatar_url || null,
     likes: row.likes[0].count, comments: row.comments[0].count, liked: liked.has(row.id), saved: saved.has(row.id) }));
   return { data, error: null };
 }
-const sameObjects = list => { const m = new Map(all.map(p => [p.id, p])); return list.map(p => m.get(p.id) || p); };   // 同一則貼文只用一個物件，愛心狀態才會一致
+const sameObjects = list => {   // 同一則貼文只用一個物件，愛心狀態才會一致；說明、標籤、置頂則以剛讀到的為準
+  const m = new Map(all.map(p => [p.id, p]));
+  return list.map(p => { const o = m.get(p.id); if (!o) return p; o.caption = p.caption; o.tags = p.tags; o.pinned_at = p.pinned_at; return o; });
+};   // 同一則貼文只用一個物件，愛心狀態才會一致
 
 async function fetchAll() {
   const { data, error } = await selectPosts(q => q.order("id", { ascending: false }).limit(300));
@@ -1280,9 +1289,20 @@ async function loadProfilePosts() {
   profPosts = sameObjects(list);
   renderProfileList();
 }
+const pinFirst = (a, b) => (b.pinned_at ? 1 : 0) - (a.pinned_at ? 1 : 0) || (b.pinned_at || "").localeCompare(a.pinned_at || "") || b.id - a.id;
+async function togglePin(p) {
+  const on = !!p.pinned_at;
+  if (!on && profPosts.filter(x => x.pinned_at).length >= 3) return alert("最多置頂 3 則，請先取消其他作品的置頂");
+  const val = on ? null : new Date().toISOString();
+  const r = await sb.from("posts").update({ pinned_at: val }).eq("id", p.id).select("id");
+  if (r.error) return alert(zh(r.error.message));
+  if (!r.data?.length) return alert("操作失敗");
+  p.pinned_at = val; renderProfileList(); toast(on ? "已取消置頂" : "已置頂");
+}
 function renderProfileList() {
   const tab = prof.tab;
-  $("pFeed").replaceChildren(...profPosts.map(p => card(p, { manage: prof.self && tab === "works" })));
+  if (tab === "works") profPosts.sort(pinFirst);
+  $("pFeed").replaceChildren(...profPosts.map(p => card(p, { manage: prof.self && tab === "works", pinned: tab === "works" })));
   $("pEmpty").textContent = tab === "saved" ? "還沒有收藏。看到喜歡的作品，點書籤圖示就會放在這裡。"
     : prof.self ? "你還沒有發布作品。按右上角「發布空間」開始分享。" : "這位使用者還沒有發布作品。";
   $("pEmpty").classList.toggle("hidden", profPosts.length > 0);
@@ -1477,7 +1497,9 @@ async function loadInbox() {
 async function openChat(u) {
   if (u.id === me.id) return;
   dmStop(); dm.partner = u; dm.lastId = 0;
-  $("mTitle").textContent = u.username; $("mBack").classList.remove("hidden");
+  $("mTitle").replaceChildren(el("button", { type: "button", class: "byuser", "aria-label": "查看 " + u.username + " 的主頁", onclick: () => { $("mdlg").close(); go("u/" + u.id); } },
+    avatarEl(u.username, avUrl(u.avatar), 30), el("span", { class: "name" }, u.username)));   // 點對方的名字或頭像，進入他的主頁
+  $("mBack").classList.remove("hidden");
   $("mList").classList.add("hidden"); $("mChat").classList.remove("hidden");
   $("mMsgs").replaceChildren(nomsg("載入中…")); $("mInput").value = "";
   if (!$("mdlg").open) $("mdlg").showModal();
