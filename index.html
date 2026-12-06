@@ -218,6 +218,27 @@
   #toast.show { opacity:1; }
   #lb .byuser { color:inherit; font:inherit; }
 
+  /* ---------- 管理員、檢舉、封鎖、忘記密碼 ---------- */
+  .forgot { margin:-8px 0 8px; } .forgot .btn { padding-left:0; font-size:14px; }
+  .adminbadge { font:700 12px/1 var(--sans); letter-spacing:.08em; background:var(--ink); color:var(--wall); padding:5px 9px; border-radius:2px; align-self:center; }
+  .adminbadge.sm { margin-left:8px; padding:3px 6px; font-size:11px; vertical-align:middle; }
+  .manage.adm .btn { color:var(--wine); }
+  .lbrep { background:none; border:0; color:inherit; opacity:.8; font:inherit; text-decoration:underline; text-underline-offset:3px; padding:0; margin-left:14px; }
+  #lbBy { display:inline-flex; align-items:center; }
+  .hint { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  #rpReason { width:100%; }
+  #adDlg { width:min(94vw,640px); padding:22px 22px 18px; }
+  #adTabs button:first-child { margin-left:0; }
+  #adQ { margin-bottom:8px; }
+  #adBody { max-height:58vh; overflow:auto; margin:0 -8px; padding:0 8px; }
+  .adrow { padding:12px 0; border-bottom:1px solid var(--line); }
+  .adtop { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; } .adtop b { color:var(--wine); } .adkind { font-size:14px; }
+  .adtext { margin:6px 0 0; font-size:14px; white-space:pre-wrap; word-break:break-word; background:var(--wall); padding:8px 10px; border-radius:2px; }
+  .addetail { margin-top:4px; font-size:13px; color:var(--muted); }
+  .admeta { margin-top:4px; font-size:12px; color:var(--muted); }
+  .adbtns { display:flex; gap:4px; margin-top:8px; flex-wrap:wrap; } .adbtns .btn { padding:5px 12px; font-size:13px; }
+  .adstat { text-align:right; font-size:12px; color:var(--muted); flex:none; line-height:1.6; }
+
   /* ---------- 留言回覆、@標註、私訊 ---------- */
   #cdlg { width:min(92vw,520px); }
   .cmh { display:flex; align-items:center; gap:8px; }
@@ -355,7 +376,7 @@
     <div class="phead">
       <span id="pAv"></span>
       <div>
-        <div class="pnamerow"><h1 id="pName"></h1><span id="pTag" class="ptag"></span></div>
+        <div class="pnamerow"><h1 id="pName"></h1><span id="pBadge" class="adminbadge hidden" title="這個帳號是網站管理員">管理員</span><span id="pTag" class="ptag"></span></div>
         <div class="pstats" id="pStats"></div>
         <div class="pbtns" id="pBtns"></div>
       </div>
@@ -410,7 +431,8 @@
     <h2 id="authTitle">登入</h2>
     <div class="field" id="nameField"><label>暱稱（別人看到的名字，2–20 字）</label><input id="username" autocomplete="nickname" maxlength="20"></div>
     <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" required></div>
-    <div class="field"><label>密碼（至少 8 個字元）</label><input id="password" type="password" required minlength="8"></div>
+    <div class="field" id="passField"><label>密碼（至少 8 個字元）</label><input id="password" type="password" required minlength="8"></div>
+    <div class="forgot" id="forgotRow"><button type="button" class="btn text" id="authForgot">忘記密碼？</button></div>
     <div class="msg" id="authMsg" role="alert"></div>
     <div class="dlgbtns">
       <button type="button" class="btn text" id="authSwitch"></button>
@@ -458,6 +480,56 @@
   </div>
 </dialog>
 
+<dialog id="pwDlg">
+  <form id="pwForm" method="dialog">
+    <h2>設定新密碼</h2>
+    <div class="field"><label for="pw1">新密碼（至少 8 個字元）</label><input id="pw1" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="field"><label for="pw2">再輸入一次</label><input id="pw2" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="msg" id="pwMsg" role="alert"></div>
+    <div class="dlgbtns">
+      <button type="button" class="btn text" id="pwCancel">取消</button>
+      <button class="btn solid" id="pwSubmit">儲存新密碼</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="claimDlg">
+  <form id="claimForm" method="dialog">
+    <h2>啟用管理員模式</h2>
+    <p class="hint">輸入管理員密碼。啟用後可以刪除任何人的貼文和留言，並查看檢舉和所有註冊使用者。</p>
+    <div class="field"><label for="claimPw">管理員密碼</label><input id="claimPw" type="password" autocomplete="off" required></div>
+    <div class="msg" id="claimMsg" role="alert"></div>
+    <div class="dlgbtns">
+      <button type="button" class="btn text" id="claimCancel">取消</button>
+      <button class="btn solid" id="claimSubmit">啟用</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="rpDlg">
+  <form id="rpForm" method="dialog">
+    <h2>檢舉</h2>
+    <p class="hint" id="rpTarget"></p>
+    <div class="field"><label for="rpReason">原因</label>
+      <select id="rpReason">
+        <option>垃圾訊息或廣告</option><option>騷擾或霸凌</option><option>不當內容</option><option>侵犯著作權或隱私</option><option>其他</option>
+      </select></div>
+    <div class="field"><label for="rpDetail">補充說明（選填，最多 200 字）</label><textarea id="rpDetail" rows="3" maxlength="200"></textarea></div>
+    <div class="msg" id="rpMsg" role="alert"></div>
+    <div class="dlgbtns">
+      <button type="button" class="btn text" id="rpCancel">取消</button>
+      <button class="btn solid" id="rpSubmit">送出檢舉</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="adDlg">
+  <div class="mhead"><h2>管理後台</h2><button type="button" class="btn text" id="adClose">關閉</button></div>
+  <div class="tabs" id="adTabs"></div>
+  <input id="adQ" class="hidden" placeholder="搜尋暱稱或 Email" aria-label="搜尋使用者" autocomplete="off">
+  <div id="adBody"></div>
+</dialog>
+
 <dialog id="pfDlg">
   <form id="pfForm" method="dialog">
     <h2>編輯個人資料</h2>
@@ -503,12 +575,16 @@ const SUPABASE_URL = "https://zenpqwnylwelghvgqork.supabase.co";
 const SUPABASE_KEY = "sb_publishable_KLwflP77cJIPGNEmQVTTOA_iQsq2p4z";
 // ===================================================================
 
+// 從「重設密碼」信件點進來時，網址 # 後面會帶 type=recovery；信件連結失效則會帶 error（要在 Supabase 處理網址之前先記下來）
+const RECOVERY = /(^|[#&])type=recovery(&|$)/.test(location.hash);
+const LINK_ERR = /error_code=(otp_expired|access_denied)|error=access_denied/.test(location.hash);
+
 const MAX_BYTES = 50 * 1024 * 1024;
 const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gif", "webp"];
 const $ = id => document.getElementById(id);
 let sb, me = null, mode = "login", view = "home";
-let hasV2 = true, hasV4 = true, hasPin = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
-let followingSet = new Set(), unread = 0, dmUnread = 0;
+let hasV2 = true, hasV4 = true, hasPin = true, hasV6 = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
+let followingSet = new Set(), blockedSet = new Set(), unread = 0, dmUnread = 0, openReports = 0;
 
 // 標籤與顏色：y=黃、p=紫、b=藍
 const TAGS = [
@@ -527,6 +603,7 @@ const CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38
 const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
 const BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
 const MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>';
+const SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>';
 const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
 
 function el(tag, props = {}, ...kids) {
@@ -546,7 +623,8 @@ function zh(msg = "") {
   if (/rate limit/i.test(msg)) return "操作太頻繁，請稍後再試";
   if (/valid email|invalid format/i.test(msg)) return "Email 格式不正確";
   if (/Failed to fetch|NetworkError/i.test(msg)) return "網路連線失敗";
-  if (/duplicate key|unique constraint/i.test(msg)) return "這個暱稱已被使用";
+  if (/duplicate key.*username|unique.*username/i.test(msg)) return "這個暱稱已被使用";
+  if (/duplicate key|unique constraint/i.test(msg)) return "已經有相同的資料了";
   if (/schema cache|does not exist/i.test(msg)) return "資料庫還沒更新：請先到 Supabase 執行最新的 SQL 檔";
   if (/row-level security|permission denied/i.test(msg)) return "沒有權限執行這個操作";
   return msg || "發生錯誤";
@@ -570,18 +648,24 @@ function toast(msg) {
 }
 const go = h => { if (location.hash === "#" + h) route(); else location.hash = h; };
 
+async function fetchMyProfile() {
+  const cols = ["username"]; if (hasV2) cols.push("avatar_url"); if (hasV6) cols.push("is_admin");
+  const r = await sb.from("profiles").select(cols.join(",")).eq("id", me.id).maybeSingle();
+  if (r.error) {
+    const m = r.error.message;
+    if (hasV6 && /is_admin/i.test(m)) { hasV6 = false; return fetchMyProfile(); }     // 還沒執行 features6.sql
+    if (hasV2 && /avatar_url/i.test(m)) { hasV2 = false; return fetchMyProfile(); }
+  }
+  return r;
+}
 async function setMe(session) {
   const u = session?.user;
   me = u ? { id: u.id, username: u.user_metadata?.username || u.email, avatar: null } : null;
   if (me && sb) {
-    const r = await sb.from("profiles").select("username,avatar_url").eq("id", me.id).maybeSingle();
-    if (r.data) { me.username = r.data.username; me.avatar = r.data.avatar_url || null; }
-    else if (r.error && /avatar_url/i.test(r.error.message)) {
-      const r2 = await sb.from("profiles").select("username").eq("id", me.id).maybeSingle();
-      if (r2.data) me.username = r2.data.username;
-    }
+    const r = await fetchMyProfile();
+    if (r.data) { me.username = r.data.username; me.avatar = r.data.avatar_url || null; me.isAdmin = !!r.data.is_admin; }
   }
-  if (!me) { followingSet = new Set(); unread = 0; }
+  if (!me) { followingSet = new Set(); blockedSet = new Set(); unread = 0; dmUnread = 0; openReports = 0; }
   renderNav();
 }
 
@@ -596,6 +680,12 @@ function renderNav() {
   if (!sb) { $("banner").classList.add("hidden"); return; }
   if (me) {
     nav.append(btn("發布空間", "solid", openUpload));
+    if (hasV6 && me.isAdmin) {
+      const sh = el("button", { class: "iconbtn", type: "button", onclick: openAdmin });
+      sh.innerHTML = SHIELD; sh.setAttribute("aria-label", "管理後台");
+      sh.append(el("span", { class: "badge hidden", id: "adBadge" }));
+      nav.append(sh);
+    }
     if (hasV2 && hasV3) {
       const mail = el("button", { class: "iconbtn", type: "button", onclick: openInbox });
       mail.innerHTML = MAIL; mail.setAttribute("aria-label", "私訊");
@@ -620,9 +710,13 @@ function renderNav() {
 
 function openAuth(m) {
   mode = m;
-  $("authTitle").textContent = m === "login" ? "登入" : "註冊帳號";
-  $("authSwitch").textContent = m === "login" ? "還沒有帳號？註冊" : "已有帳號？登入";
-  $("nameField").classList.toggle("hidden", m === "login");
+  $("authTitle").textContent = { login: "登入", register: "註冊帳號", forgot: "重設密碼" }[m];
+  $("authSwitch").textContent = m === "login" ? "還沒有帳號？註冊" : m === "register" ? "已有帳號？登入" : "回到登入";
+  $("authSubmit").textContent = m === "forgot" ? "寄送重設信" : "送出";
+  $("nameField").classList.toggle("hidden", m !== "register");
+  $("passField").classList.toggle("hidden", m === "forgot");
+  $("password").required = m !== "forgot";
+  $("forgotRow").classList.toggle("hidden", m !== "login");
   $("password").autocomplete = m === "login" ? "current-password" : "new-password";
   $("authMsg").textContent = ""; $("authMsg").classList.remove("ok");
   if (!$("authDlg").open) $("authDlg").showModal();
@@ -632,6 +726,7 @@ const requireLogin = () => { if (!me) { openAuth("login"); return false; } retur
 $("bannerBtn").onclick = () => openAuth("register");
 $("bannerLogin").onclick = () => openAuth("login");
 $("authSwitch").onclick = () => openAuth(mode === "login" ? "register" : "login");
+$("authForgot").onclick = () => openAuth("forgot");
 $("authCancel").onclick = () => $("authDlg").close();
 $("upCancel").onclick = () => $("upDlg").close();
 
@@ -641,6 +736,13 @@ $("authForm").onsubmit = async e => {
   const email = $("email").value.trim(), password = $("password").value, msg = $("authMsg");
   $("authSubmit").disabled = true; msg.textContent = ""; msg.classList.remove("ok");
   try {
+    if (mode === "forgot") {
+      if (!email) throw new Error("請輸入你註冊時用的 Email");
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if (error) throw error;
+      msg.classList.add("ok"); msg.textContent = "如果這個 Email 註冊過，重設信已經寄出。請到信箱點信裡的連結（沒收到請看垃圾郵件匣）。";
+      return;
+    }
     if (mode === "register") {
       const username = $("username").value.trim();
       if (!/^[\w一-鿿-]{2,20}$/.test(username)) throw new Error("暱稱需為 2–20 字（中英文、數字、底線、連字號）");
@@ -680,7 +782,11 @@ function stepGal(d) { gal.i = (gal.i + d + gal.list.length) % gal.list.length; s
 function openGallery(p, start = 0) {
   gal = { list: mediaList(p), i: start };
   const who = el("button", { type: "button", class: "byuser", onclick: () => { $("lb").close(); go("u/" + p.user_id); } }, avatarEl(p.username, avUrl(p.avatar), 26), p.username);
-  $("lbBy").replaceChildren(who); $("lbText").textContent = p.caption;
+  const kids = [who];
+  if (hasV6 && !(me && p.user_id === me.id)) kids.push(el("button", { type: "button", class: "lbrep", onclick: () => {
+    $("lb").close(); openReport({ type: "post", user_id: p.user_id, post_id: p.id, label: p.username + " 的貼文" });
+  } }, "檢舉"));
+  $("lbBy").replaceChildren(...kids); $("lbText").textContent = p.caption;
   showGal(); $("lb").showModal();
 }
 $("lbPrev").onclick = () => stepGal(-1);
@@ -782,17 +888,22 @@ function card(p, o = {}) {
     info.append(el("div", { class: "manage" },
       hasPin ? btn(p.pinned_at ? "取消置頂" : "置頂", "text", () => togglePin(p)) : "",
       btn("編輯", "text", () => openEdit(p)),
-      btn("刪除", "text", async () => {
-        if (!confirm("確定刪除這則貼文？")) return;
-        const r = await sb.from("posts").delete().eq("id", p.id).select("id");
-        if (r.error) return alert(zh(r.error.message));
-        if (!r.data?.length) return alert("刪除失敗");
-        await sb.storage.from("media").remove(list);
-        all = all.filter(x => x.id !== p.id); profPosts = profPosts.filter(x => x.id !== p.id);
-        renderProfileList(); loadCounts(); toast("已刪除");
-      })));
+      btn("刪除", "text", () => deletePost(p, list))));
+  } else if (me?.isAdmin && p.user_id !== me.id) {
+    info.append(el("div", { class: "manage adm" }, btn("管理員刪除", "text", () => deletePost(p, list, true))));
   }
   return el("article", { class: "item" }, media, info);
+}
+
+async function deletePost(p, list, asAdmin) {
+  if (!confirm(asAdmin ? `以管理員身分刪除 ${p.username} 的這則貼文？此操作無法復原。` : "確定刪除這則貼文？")) return;
+  const r = await sb.from("posts").delete().eq("id", p.id).select("id");
+  if (r.error) return alert(zh(r.error.message));
+  if (!r.data?.length) return alert("刪除失敗");
+  await sb.storage.from("media").remove(list);
+  all = all.filter(x => x.id !== p.id); hot = hot.filter(x => x.id !== p.id); profPosts = profPosts.filter(x => x.id !== p.id);
+  if (view === "profile" && prof) { renderProfileList(); loadCounts(); }
+  render(); toast("已刪除");
 }
 
 async function sharePost(p) {
@@ -829,7 +940,8 @@ function commentEl(c) {
     el("time", {}, fmt(c.created_at)));
   const acts = el("div", { class: "cma" },
     hasV3 ? btn("回覆", "text", () => startReply(c)) : "",
-    mine ? btn("刪除", "text", () => delComment(c)) : "");
+    (mine || me?.isAdmin) ? btn(mine ? "刪除" : "管理員刪除", "text", () => delComment(c)) : "",
+    (hasV6 && !mine) ? btn("檢舉", "text", () => { $("cdlg").close(); openReport({ type: "comment", user_id: c.user_id, post_id: curPost.p.id, comment_id: c.id, label: c.username + " 的留言" }); }) : "");
   const n = el("div", { class: "cm" + (c.isReply ? " reply" : "") }, head, el("div", { class: "cmt" }, mentionize(c.text)), acts);
   n.dataset.cid = c.id;
   return n;
@@ -856,6 +968,7 @@ async function loadComments(focusId) {
   if (r.error) return box.append(el("div", { class: "cm muted" }, "載入失敗：" + zh(r.error.message)));
   const list = r.data.map(x => ({ id: x.id, text: x.text, created_at: x.created_at, parent_id: x.parent_id || null, user_id: x.user_id,
     username: x.profiles?.username || "?", avatar: x.profiles?.avatar_url || null }));
+  list.splice(0, list.length, ...list.filter(c => !blockedSet.has(c.user_id)));      // 不顯示被我封鎖的人的留言
   list.forEach(c => known.set(c.username.toLowerCase(), c.user_id));
   known.set(p.username.toLowerCase(), p.user_id); if (me) known.set(me.username.toLowerCase(), me.id);
   const byId = new Map(list.map(c => [c.id, c]));
@@ -1001,6 +1114,13 @@ async function fetchHot() {
   if (miss.length) { const g = await selectPosts(q => q.in("id", miss)); (g.data || []).forEach(p => have.set(p.id, p)); }
   return ids.map(i => have.get(i)).filter(Boolean);
 }
+async function loadBlocks() {
+  blockedSet = new Set();
+  if (!me || !hasV6) return;
+  const r = await sb.from("blocks").select("blocked_id").eq("blocker_id", me.id);
+  if (r.error) { if (/schema cache|does not exist|relation/i.test(r.error.message)) hasV6 = false; return; }
+  blockedSet = new Set(r.data.map(x => x.blocked_id));
+}
 async function loadFollowing() {
   const r = await sb.from("follows").select("followee_id").eq("follower_id", me.id);
   followingSet = new Set((r.data || []).map(x => x.followee_id));
@@ -1064,6 +1184,8 @@ async function reload() {
   if (await fetchAll()) {
     hot = await fetchHot();
     if (me && hasV2) await loadFollowing(); else followingSet = new Set();
+    await loadBlocks();
+    all = all.filter(p => !blockedSet.has(p.user_id)); hot = hot.filter(p => !blockedSet.has(p.user_id));   // 不顯示被我封鎖的人的貼文
     if (!me && feedMode === "follow") feedMode = "all";
     $("tagRowF").classList.toggle("hidden", !hasTags); $("tagField").classList.toggle("hidden", !hasTags);
     $("feedTabs").classList.toggle("hidden", !hasV2);
@@ -1211,9 +1333,10 @@ let prof = null, profPosts = [], profReq = 0;
 const stat = (label, n) => el("span", {}, el("b", {}, n == null ? "–" : String(n)), label);
 
 async function fetchProfile(id) {
-  const cols = ["id", "username"]; if (hasV2) cols.push("avatar_url"); if (hasV4) cols.push("tagline", "bio");
+  const cols = ["id", "username"]; if (hasV2) cols.push("avatar_url"); if (hasV4) cols.push("tagline", "bio"); if (hasV6) cols.push("is_admin");
   const r = await sb.from("profiles").select(cols.join(",")).eq("id", id).maybeSingle();
   if (r.error && hasV4 && /tagline|bio/i.test(r.error.message)) { hasV4 = false; return fetchProfile(id); }   // 還沒執行 features4.sql
+  if (r.error && hasV6 && /is_admin/i.test(r.error.message)) { hasV6 = false; return fetchProfile(id); }     // 還沒執行 features6.sql
   return r;
 }
 async function showProfile(id) {
@@ -1221,12 +1344,12 @@ async function showProfile(id) {
   const req = ++profReq;
   $("pAv").replaceChildren(); $("pName").textContent = "載入中…"; $("pStats").replaceChildren(); $("pBtns").replaceChildren();
   $("pTabs").replaceChildren(); $("pFeed").replaceChildren(); $("pEmpty").classList.add("hidden");
-  $("pTag").textContent = ""; $("aboutSec").classList.add("hidden");
+  $("pTag").textContent = ""; $("aboutSec").classList.add("hidden"); $("pBadge").classList.add("hidden");
   const r = await fetchProfile(id);
   if (req !== profReq) return;
   if (!r.data) { $("pName").textContent = "找不到這位使用者"; return; }
   const keep = prof && prof.id === id ? prof.tab : "works";
-  prof = { id: r.data.id, username: r.data.username, avatar: r.data.avatar_url || null, tagline: r.data.tagline || "", bio: r.data.bio || "", self: !!me && me.id === id, tab: keep, posts: null, fans: null, fol: null };
+  prof = { id: r.data.id, username: r.data.username, avatar: r.data.avatar_url || null, tagline: r.data.tagline || "", bio: r.data.bio || "", isAdmin: !!r.data.is_admin, self: !!me && me.id === id, tab: keep, posts: null, fans: null, fol: null };
   if (!prof.self) prof.tab = "works";
   renderProfileHead();
   loadCounts();
@@ -1236,6 +1359,7 @@ function renderProfileHead() {
   const u = prof;
   $("pAv").replaceChildren(avatarEl(u.username, avUrl(u.avatar), 96));
   $("pName").textContent = u.username;
+  $("pBadge").classList.toggle("hidden", !u.isAdmin);
   const tg = $("pTag"); tg.classList.toggle("empty", !u.tagline && hasV4);
   tg.textContent = !hasV4 ? "" : u.tagline || (u.self ? "還沒有個性簽名，按「編輯個人資料」寫一句" : "");
   $("aboutSec").classList.toggle("hidden", !hasV4);
@@ -1246,12 +1370,19 @@ function renderProfileHead() {
   if (u.self) {
     bx.append(btn("編輯個人資料", "line", openProfileEdit));
     if (hasV2 && hasV3) bx.append(btn(dmUnread ? `我的私訊（${dmUnread}）` : "我的私訊", "line", openInbox));
+    if (hasV6) {
+      if (me.isAdmin) bx.append(btn("管理後台", "line", openAdmin), btn("關閉管理員模式", "text", revokeAdmin));
+      else bx.append(btn("啟用管理員模式", "text", openClaim));
+    }
     bx.append(btn("登出", "text", () => sb.auth.signOut()));
   } else if (hasV2) {
     const f = followingSet.has(u.id);
     bx.append(btn(f ? "追蹤中" : "追蹤", f ? "line" : "solid", e => toggleFollow(u.id, e.currentTarget)));
     if (hasV3) bx.append(btn("私訊", "line", () => { if (requireLogin()) openChat({ id: u.id, username: u.username, avatar: u.avatar }); }));
   }
+  if (!u.self && hasV6) bx.append(
+    btn("檢舉", "text", () => openReport({ type: "user", user_id: u.id, label: u.username })),
+    btn(blockedSet.has(u.id) ? "取消封鎖" : "封鎖", "text", () => toggleBlock(u)));
   const tabs = $("pTabs"); tabs.replaceChildren();
   if (u.self && hasV2) {
     for (const [k, t] of [["works", "我的作品"], ["saved", "我的收藏"]]) {
@@ -1411,7 +1542,7 @@ $("epForm").onsubmit = async e => {
 // ---------- 通知 ----------
 const NTEXT = { like: "對你的作品按了愛心", comment: "在你的作品留言", follow: "開始追蹤你", post: "發布了新作品", reply: "回覆了你的留言", mention: "在留言中標註了你" };
 function paintBadge() {
-  for (const [id, n] of [["badge", unread], ["dmBadge", dmUnread]]) {
+  for (const [id, n] of [["badge", unread], ["dmBadge", dmUnread], ["adBadge", openReports]]) {
     const b = $(id); if (!b) continue;
     b.textContent = n > 99 ? "99+" : String(n); b.classList.toggle("hidden", !n);
   }
@@ -1424,6 +1555,10 @@ async function refreshBadge() {
     const m = await sb.from("messages").select("*", { count: "exact", head: true }).eq("recipient_id", me.id).is("read_at", null);
     if (m.error) { if (/schema cache|does not exist|relation/i.test(m.error.message)) { hasV3 = false; renderNav(); } }
     else dmUnread = m.count || 0;
+  }
+  if (hasV6 && me.isAdmin) {
+    const q = await sb.from("reports").select("*", { count: "exact", head: true }).eq("resolved", false);
+    if (!q.error) openReports = q.count || 0;
   }
   paintBadge();
 }
@@ -1479,6 +1614,7 @@ async function loadInbox() {
     let c = convs.get(other); if (!c) convs.set(other, c = { id: other, last: m, unread: 0 });
     if (m.recipient_id === me.id && !m.read_at) c.unread++;
   }
+  blockedSet.forEach(id => convs.delete(id));      // 不顯示被我封鎖的人
   if (!convs.size) return box.append(el("div", { class: "cm muted" }, "還沒有私訊。到別人的主頁按「私訊」就能開始聊天。"));
   const pr = await sb.from("profiles").select("id,username,avatar_url").in("id", [...convs.keys()]);
   const who = new Map((pr.data || []).map(u => [u.id, u]));
@@ -1531,10 +1667,11 @@ $("mForm").onsubmit = async e => {
   e.preventDefault();
   const body = $("mInput").value.trim(), partner = dm.partner;
   if (!body || !partner) return;
+  if (blockedSet.has(partner.id)) return alert("你已封鎖這位使用者，取消封鎖後才能傳訊息");
   $("mSend").disabled = true;
   const r = await sb.from("messages").insert({ recipient_id: partner.id, body }).select("id").single();
   $("mSend").disabled = false;
-  if (r.error) return alert(zh(r.error.message));
+  if (r.error) return alert(/row-level security/i.test(r.error.message) ? "無法傳送訊息給這位使用者" : zh(r.error.message));
   $("mInput").value = ""; $("mInput").style.height = "";
   await syncChat(false); $("mMsgs").scrollTop = $("mMsgs").scrollHeight;
 };
@@ -1547,6 +1684,153 @@ $("mClose").onclick = () => $("mdlg").close();
 $("mdlg").addEventListener("close", () => { dmStop(); dm.partner = null; refreshBadge(); });
 setInterval(() => { if (!document.hidden) refreshBadge(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshBadge(); });
+
+// ---------- 檢舉、封鎖 ----------
+let rpTarget = null;
+function openReport(t) {
+  if (!requireLogin()) return;
+  rpTarget = t; $("rpTarget").textContent = "檢舉對象：" + t.label;
+  $("rpDetail").value = ""; $("rpMsg").textContent = ""; $("rpReason").selectedIndex = 0;
+  $("rpDlg").showModal();
+}
+$("rpCancel").onclick = () => $("rpDlg").close();
+$("rpForm").onsubmit = async e => {
+  e.preventDefault();
+  const m = $("rpMsg"); m.textContent = ""; if (!rpTarget) return;
+  $("rpSubmit").disabled = true;
+  const r = await sb.from("reports").insert({ target_user_id: rpTarget.user_id, post_id: rpTarget.post_id || null, comment_id: rpTarget.comment_id || null,
+    reason: $("rpReason").value, detail: $("rpDetail").value.trim() });
+  $("rpSubmit").disabled = false;
+  if (r.error) return m.textContent = r.error.code === "23505" || /reports_once/i.test(r.error.message) ? "你已經檢舉過這個對象了" : zh(r.error.message);
+  $("rpDlg").close(); toast("已送出檢舉，謝謝你的回報");
+};
+async function toggleBlock(u) {
+  if (!requireLogin()) return;
+  const on = blockedSet.has(u.id);
+  if (!on && !confirm(`封鎖 ${u.username}？\n你不會再看到他的貼文和留言，他也無法傳私訊給你。之後可以在他的主頁取消封鎖。`)) return;
+  const r = on ? await sb.from("blocks").delete().match({ blocker_id: me.id, blocked_id: u.id }) : await sb.from("blocks").insert({ blocked_id: u.id });
+  if (r.error) return alert(zh(r.error.message));
+  toast(on ? "已取消封鎖" : "已封鎖"); await reload();
+}
+
+// ---------- 管理員模式 ----------
+function openClaim() { $("claimPw").value = ""; $("claimMsg").textContent = ""; $("claimDlg").showModal(); $("claimPw").focus(); }
+$("claimCancel").onclick = () => { $("claimPw").value = ""; $("claimDlg").close(); };
+$("claimForm").onsubmit = async e => {
+  e.preventDefault();
+  const m = $("claimMsg"); m.textContent = ""; $("claimSubmit").disabled = true;
+  try {
+    const r = await sb.rpc("claim_admin", { pw: $("claimPw").value });   // 密碼只在伺服器端檢查，網頁裡沒有密碼
+    if (r.error) throw r.error;
+    if (!r.data) throw new Error("密碼錯誤");
+    me.isAdmin = true; $("claimPw").value = ""; $("claimDlg").close();
+    renderNav(); toast("已啟用管理員模式"); await reload(); refreshBadge();
+  } catch (err) { m.textContent = zh(err.message); }
+  finally { $("claimSubmit").disabled = false; }
+};
+async function revokeAdmin() {
+  if (!confirm("關閉管理員模式？之後要再輸入密碼才能啟用。")) return;
+  const r = await sb.rpc("revoke_admin");
+  if (r.error) return alert(zh(r.error.message));
+  me.isAdmin = false; openReports = 0; renderNav(); toast("已關閉管理員模式"); reload();
+}
+
+// ---------- 管理後台：檢舉、所有使用者 ----------
+let adTab = "reports", adUsers = [];
+function openAdmin() { if (!me?.isAdmin) return; $("adDlg").showModal(); renderAdTabs(); loadAdmin(); }
+function renderAdTabs() {
+  const box = $("adTabs"); box.replaceChildren();
+  for (const [k, t] of [["reports", "檢舉" + (openReports ? `（${openReports}）` : "")], ["users", "所有使用者" + (adUsers.length ? `（${adUsers.length}）` : "")]]) {
+    const b = el("button", { type: "button", onclick: () => { adTab = k; renderAdTabs(); loadAdmin(); } }, t);
+    b.setAttribute("aria-pressed", String(adTab === k)); box.append(b);
+  }
+  $("adQ").classList.toggle("hidden", adTab !== "users");
+}
+const loadAdmin = () => adTab === "reports" ? loadReports() : loadUsers();
+async function loadReports() {
+  const box = $("adBody"); box.replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
+  const r = await sb.from("reports").select("id,reason,detail,created_at,post_id,comment_id,target_user_id,reporter:profiles!reports_reporter_id_fkey(username),target:profiles!reports_target_user_id_fkey(username),post:posts(id,caption,path),comment:comments(id,text,post_id)")
+    .eq("resolved", false).order("id", { ascending: false }).limit(100);
+  if (adTab !== "reports") return;
+  box.replaceChildren();
+  if (r.error) return box.append(el("div", { class: "cm muted" }, "載入失敗：" + zh(r.error.message)));
+  openReports = r.data.length; paintBadge(); renderAdTabs();
+  if (!r.data.length) return box.append(el("div", { class: "cm muted" }, "目前沒有待處理的檢舉。"));
+  r.data.forEach(n => {
+    const kind = n.comment_id ? "留言" : n.post_id ? "貼文" : "使用者";
+    const excerpt = n.comment ? n.comment.text : n.post ? n.post.caption : "";
+    box.append(el("div", { class: "adrow" },
+      el("div", { class: "adtop" }, el("b", {}, n.reason), el("span", { class: "adkind" }, `${n.target?.username || "?"} 的${kind}`)),
+      excerpt ? el("div", { class: "adtext" }, excerpt.slice(0, 120)) : "",
+      n.detail ? el("div", { class: "addetail" }, "補充：" + n.detail) : "",
+      el("div", { class: "admeta" }, `檢舉人 ${n.reporter?.username || "?"}　${fmt(n.created_at)}`),
+      el("div", { class: "adbtns" },
+        btn("查看", "line", () => {
+          $("adDlg").close();
+          if (n.comment) openPostById(n.comment.post_id, "comments", n.comment.id);
+          else if (n.post) openPostById(n.post.id);
+          else go("u/" + n.target_user_id);
+        }),
+        n.post || n.comment ? btn("刪除內容", "text", () => removeReported(n)) : "",
+        btn("已處理", "text", () => resolveReport(n)))));
+  });
+}
+async function resolveReport(n) {
+  const r = await sb.from("reports").update({ resolved: true }).eq("id", n.id).select("id");
+  if (r.error) return alert(zh(r.error.message));
+  loadReports();
+}
+async function removeReported(n) {
+  if (!confirm(n.comment ? "刪除這則被檢舉的留言？（對它的回覆也會一起刪除）" : "刪除這則被檢舉的貼文？此操作無法復原。")) return;
+  let r;
+  if (n.comment) r = await sb.from("comments").delete().eq("id", n.comment.id).select("id");
+  else {
+    r = await sb.from("posts").delete().eq("id", n.post.id).select("id");
+    if (!r.error && r.data?.length) {
+      await sb.storage.from("media").remove(mediaList(n.post));
+      all = all.filter(x => x.id !== n.post.id); hot = hot.filter(x => x.id !== n.post.id); render();
+    }
+  }
+  if (r.error) return alert(zh(r.error.message));
+  if (!r.data?.length) return alert("刪除失敗");
+  toast("已刪除"); loadReports();
+}
+async function loadUsers() {
+  const box = $("adBody"); box.replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
+  const r = await sb.rpc("admin_list_users");
+  if (adTab !== "users") return;
+  if (r.error) return box.replaceChildren(el("div", { class: "cm muted" }, "載入失敗：" + zh(r.error.message)));
+  adUsers = r.data; renderAdTabs(); renderUsers();
+}
+function renderUsers() {
+  const q = $("adQ").value.trim().toLowerCase();
+  const list = adUsers.filter(u => !q || u.username.toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q));
+  $("adBody").replaceChildren(el("div", { class: "admeta" }, `共 ${adUsers.length} 位註冊使用者` + (q ? `，符合 ${list.length} 位` : "")),
+    ...list.map(u => el("button", { type: "button", class: "conv", onclick: () => { $("adDlg").close(); go("u/" + u.id); } },
+      avatarEl(u.username, null, 36),
+      el("span", { class: "col" }, el("div", { class: "nm" }, u.username, u.is_admin ? el("span", { class: "adminbadge sm" }, "管理員") : ""), el("div", { class: "sn" }, u.email || "")),
+      el("span", { class: "adstat" }, el("div", {}, "最近登入 " + (u.last_sign_in_at ? fmt(u.last_sign_in_at) : "從未")), el("div", {}, `作品 ${u.posts}　註冊 ${fmt(u.created_at)}`)))));
+}
+$("adQ").addEventListener("input", () => { if (adTab === "users") renderUsers(); });
+$("adClose").onclick = () => $("adDlg").close();
+
+// ---------- 設定新密碼（從重設密碼信點進來）----------
+function openNewPw() {
+  if ($("pwDlg").open) return;
+  $("pwForm").reset(); $("pwMsg").textContent = ""; $("pwDlg").showModal();
+}
+$("pwCancel").onclick = () => $("pwDlg").close();
+$("pwForm").onsubmit = async e => {
+  e.preventDefault();
+  const m = $("pwMsg"), a = $("pw1").value; m.textContent = "";
+  if (a.length < 8) return m.textContent = "密碼至少 8 個字元";
+  if (a !== $("pw2").value) return m.textContent = "兩次輸入的密碼不一樣";
+  $("pwSubmit").disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a });
+  $("pwSubmit").disabled = false;
+  if (error) return m.textContent = /different from the old/i.test(error.message) ? "新密碼不能跟舊密碼一樣" : zh(error.message);
+  $("pwDlg").close(); toast("密碼已更新，下次請用新密碼登入");
+};
 
 // ---------- 連線設定：優先用上面兩行；如果沒填，就用網頁上貼的（存在這台電腦的瀏覽器裡）----------
 function getConfig() {
@@ -1583,7 +1867,10 @@ $("resetCfg").onclick = () => { try { localStorage.removeItem("sb_url"); localSt
   await setMe(data.session);
   await reload();
   route();
+  if (LINK_ERR) { openAuth("forgot"); $("authMsg").textContent = "這個重設連結已失效或已經用過，請重新寄送一封。"; }
+  else if (RECOVERY && me) openNewPw();
   sb.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") setTimeout(openNewPw, 300);
     // 切回分頁時 Supabase 也會觸發 SIGNED_IN，所以只在「登入的人真的變了」才重新載入
     if ((session?.user?.id || null) !== (me?.id || null)) setTimeout(async () => {
       await setMe(session);
