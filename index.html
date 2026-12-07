@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>歸宿｜分享你的空間</title>
+<title>歸宿｜分享你的歸宿</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -67,12 +67,16 @@
   .tabs button[aria-pressed="true"] { color:var(--ink); box-shadow:inset 0 -2px 0 var(--moss); }
 
   /* ---------- 一則貼文：每則都是同樣大小的卡片 ---------- */
-  .item { display:flex; flex-direction:column; background:var(--plaster); border-radius:4px; overflow:hidden; }
+  .item { display:flex; flex-direction:column; background:var(--plaster); border-radius:16px; overflow:hidden; transition:box-shadow .3s ease, transform .3s ease; }
   .media { position:relative; overflow:hidden; flex:none; aspect-ratio:4/3; background:var(--ph); cursor:zoom-in; }
   .media.vid { cursor:auto; background:#0f1210; }
   .media img, .media video { display:block; width:100%; height:100%; object-fit:cover; }
   .media video { object-fit:contain; }
-  .media img { opacity:0; transition:opacity .45s ease; }
+  .media img { opacity:0; transition:opacity .45s ease, transform .5s ease; }
+  @media (hover:hover) {
+    .item:hover { box-shadow:0 18px 30px -12px rgba(15,18,16,.38); transform:translateY(-3px); }
+    .item:hover .media img { transform:scale(1.07); }
+  }
   .media img.in { opacity:1; }
   .tag { position:absolute; left:0; bottom:14px; background:var(--plaster); color:var(--ink); font:700 14px/1 var(--serif); letter-spacing:.12em; padding:8px 12px 8px 14px; }
   .media.vid .tag { bottom:auto; top:14px; }
@@ -97,7 +101,7 @@
   .cm time { color:var(--muted); font-size:12px; margin-left:8px; }
   .cform { display:flex; gap:10px; align-items:flex-end; margin-top:14px; }
 
-  /* ---------- 最多人喜歡（三欄）與 所有空間（兩欄）：卡片大小一致、同一排對齊 ---------- */
+  /* ---------- 最多人喜歡（三欄）與 所有歸宿（兩欄）：卡片大小一致、同一排對齊 ---------- */
   #topSec { margin-bottom:64px; }
   .feature { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; align-items:stretch; }
   .wall { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:stretch; }
@@ -127,7 +131,7 @@
   .tg.sm { padding:2px 10px; font-size:12px; }
   .tags { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 0; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .filters { background:var(--plaster); border-radius:4px; padding:20px 22px 18px; margin-bottom:56px; }
+  .filters { background:var(--plaster); border-radius:16px; padding:20px 22px 18px; margin-bottom:56px; }
   .searchrow { display:flex; gap:20px; align-items:flex-end; flex-wrap:wrap; }
   .ctl { display:block; }
   .ctl > span { display:block; font-size:13px; color:var(--muted); }
@@ -141,7 +145,7 @@
   .resinfo { color:var(--muted); font-size:14px; }
 
   /* ---------- 對話視窗 ---------- */
-  dialog { border:0; border-radius:4px; padding:30px; width:min(92vw,420px); background:var(--plaster); color:var(--ink); }
+  dialog { border:0; border-radius:16px; padding:30px; width:min(92vw,420px); background:var(--plaster); color:var(--ink); }
   dialog::backdrop { background:rgba(15,18,16,.55); }
   dialog h2 { margin:0 0 20px; font:700 24px/1.3 var(--serif); letter-spacing:.06em; }
   .field { margin-bottom:18px; }
@@ -165,10 +169,11 @@
   #lb figure { margin:0 auto; width:fit-content; max-width:96vw; }
   .lbstage { position:relative; }
   #lbMedia { display:flex; justify-content:center; }
-  #lb img, #lb video { display:block; max-width:96vw; max-height:76vh; border-radius:2px; background:#000; }
-  .lbnav, #lbClose { position:absolute; width:44px; height:44px; border-radius:50%; border:0; background:rgba(15,18,16,.62); color:#f3f3ee; font-size:26px; line-height:1; display:grid; place-items:center; padding:0; }
+  #lb img, #lb video { display:block; max-width:96vw; max-height:76vh; border-radius:12px; background:#000; }
+  .lbnav, #lbClose { position:fixed; z-index:3; width:44px; height:44px; border-radius:50%; border:0; background:rgba(15,18,16,.62); color:#f3f3ee; font-size:26px; line-height:1; display:grid; place-items:center; padding:0; }
   .lbnav:hover, #lbClose:hover { background:rgba(15,18,16,.85); }
-  .lbnav { top:50%; transform:translateY(-50%); } #lbPrev { left:10px; } #lbNext { right:10px; }
+  .lbnav { top:50%; transform:translateY(-50%); } #lbPrev { left:max(10px,env(safe-area-inset-left)); } #lbNext { right:max(10px,env(safe-area-inset-right)); }
+  html:has(#lb[open]) { touch-action:pan-y; } #lb { touch-action:pan-y; } #lbMedia img, #lbMedia video { transition:transform .18s ease, opacity .18s ease; }
   #lbClose { top:10px; right:10px; font-size:20px; z-index:2; }
   #lb figcaption { margin:14px 0 0; max-width:100%; font:500 17px/1.75 var(--serif); white-space:pre-wrap; }
   #lb .lbby { display:flex; justify-content:space-between; font:14px var(--sans); opacity:.75; margin-bottom:2px; }
@@ -221,6 +226,7 @@
   /* ---------- 管理員、檢舉、封鎖、忘記密碼 ---------- */
   .forgot { margin:-8px 0 8px; } .forgot .btn { padding-left:0; font-size:14px; }
   .adminbadge { font:700 12px/1 var(--sans); letter-spacing:.08em; background:var(--ink); color:var(--wall); padding:5px 9px; border-radius:2px; align-self:center; }
+  .adminbadge.ban { background:var(--wine); }
   .adminbadge.sm { margin-left:8px; padding:3px 6px; font-size:11px; vertical-align:middle; }
   .manage.adm .btn { color:var(--wine); }
   .lbrep { background:none; border:0; color:inherit; opacity:.8; font:inherit; text-decoration:underline; text-underline-offset:3px; padding:0; margin-left:14px; }
@@ -318,7 +324,7 @@
   <div id="vHome">
   <section class="hero">
     <h1>把歸宿拍下來，<br>也看看別人的歸宿~</h1>
-    <p>林泉、山莊、221B，或剛完成的裝修，都可以在這裡分享照片和影片，也能對喜歡的空間按愛心、留言。</p>
+    <p>林泉、山莊、221B，或剛完成的裝修，都可以在這裡分享照片和影片，也能對喜歡的歸宿按愛心、留言。</p>
     <div id="banner" class="hidden">
       <button class="btn solid" id="bannerBtn">註冊並分享</button>
       <button class="btn text" id="bannerLogin">已有帳號，登入</button>
@@ -366,7 +372,7 @@
       </span>
     </div>
     <div id="feed" class="wall"></div>
-    <div class="empty hidden" id="empty">還沒有人分享空間。上傳第一張照片或影片吧。</div>
+    <div class="empty hidden" id="empty">還沒有人分享歸宿。上傳第一張照片或影片吧。</div>
     <div class="morewrap"><button id="more" class="btn line hidden">看更多</button></div>
   </section>
   </div>
@@ -376,7 +382,7 @@
     <div class="phead">
       <span id="pAv"></span>
       <div>
-        <div class="pnamerow"><h1 id="pName"></h1><span id="pBadge" class="adminbadge hidden" title="這個帳號是網站管理員">管理員</span><span id="pTag" class="ptag"></span></div>
+        <div class="pnamerow"><h1 id="pName"></h1><span id="pBadge" class="adminbadge hidden" title="這個帳號是網站管理員">管理員</span><span id="pBan" class="adminbadge ban hidden" title="這個帳號已被停權，只有管理員看得到">已停權</span><span id="pTag" class="ptag"></span></div>
         <div class="pstats" id="pStats"></div>
         <div class="pbtns" id="pBtns"></div>
       </div>
@@ -444,12 +450,12 @@
 
 <dialog id="upDlg">
   <form id="upForm" method="dialog">
-    <h2>發布空間</h2>
+    <h2>發布歸宿</h2>
     <div class="field"><label>選擇照片或影片（可一次選多個，最多 10 個，每個上限 50 MB）</label><input id="file" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime"></div>
     <div id="picks" class="picks hidden"></div>
     <div class="pickinfo" id="pickInfo"></div>
-    <div class="field" id="tagField"><label>標籤（最多選 3 個，可以不選）</label><div class="chips" id="tagPick"></div></div>
-    <div class="field"><label for="caption">說明</label><textarea id="caption" rows="3" maxlength="1000" placeholder="這是哪個空間？用了什麼材質或家具？"></textarea></div>
+    <div class="field" id="tagField"><label>標籤（選 1 個，可以不選）</label><div class="chips" id="tagPick"></div></div>
+    <div class="field"><label for="caption">說明</label><textarea id="caption" rows="3" maxlength="1000" placeholder="這是哪個歸宿？用了什麼思路？"></textarea></div>
     <div class="msg" id="upMsg" role="status"></div>
     <div class="dlgbtns">
       <button type="button" class="btn text" id="upCancel">取消</button>
@@ -543,7 +549,7 @@
     <div class="field"><label for="pfName">暱稱（2–20 字）</label><input id="pfName" maxlength="20" autocomplete="nickname"></div>
     <div id="pfExtra">
       <div class="field"><label for="pfTag">個性簽名（最多 40 字，會顯示在名字右邊）</label><input id="pfTag" maxlength="40" placeholder="寫一句屬於你的話" autocomplete="off"></div>
-      <div class="field"><label for="pfBio">自我介紹（最多 500 字，會顯示在「關於我」）</label><textarea id="pfBio" rows="5" maxlength="500" placeholder="你是誰？喜歡什麼樣的空間？"></textarea></div>
+      <div class="field"><label for="pfBio">自我介紹（最多 500 字，會顯示在「關於我」）</label><textarea id="pfBio" rows="5" maxlength="500" placeholder="你是誰？喜歡什麼樣的歸宿？"></textarea></div>
     </div>
     <div class="msg" id="pfMsg" role="alert"></div>
     <div class="dlgbtns">
@@ -556,7 +562,7 @@
 <dialog id="epDlg">
   <form id="epForm" method="dialog">
     <h2>編輯作品</h2>
-    <div class="field" id="epTagField"><label>標籤（最多選 3 個）</label><div class="chips" id="epTags"></div></div>
+    <div class="field" id="epTagField"><label>標籤（選 1 個）</label><div class="chips" id="epTags"></div></div>
     <div class="field"><label for="epCaption">說明</label><textarea id="epCaption" rows="4" maxlength="1000"></textarea></div>
     <div class="msg" id="epMsg" role="alert"></div>
     <div class="dlgbtns">
@@ -584,6 +590,7 @@ const VIDEO_EXT = ["mp4", "webm", "mov"], IMAGE_EXT = ["jpg", "jpeg", "png", "gi
 const $ = id => document.getElementById(id);
 let sb, me = null, mode = "login", view = "home";
 let hasV2 = true, hasV4 = true, hasPin = true, hasV6 = true;                         // 資料庫有沒有執行 features2.sql（頭像、收藏、追蹤、通知）
+let hasBan = true;   // false = 還沒執行 features7.sql
 let followingSet = new Set(), blockedSet = new Set(), unread = 0, dmUnread = 0, openReports = 0;
 
 // 標籤與顏色：y=黃、p=紫、b=藍
@@ -592,7 +599,7 @@ const TAGS = [
   { name: "221B", c: "p" }, { name: "古堡", c: "p" }, { name: "宮殿", c: "p" },
   { name: "公寓", c: "b" }, { name: "事務所", c: "b" }, { name: "莊園之聲", c: "b" },
 ];
-const MAX_TAGS = 3;
+const MAX_TAGS = 1;
 const tagColor = n => TAGS.find(t => t.name === n)?.c || "b";
 let hasTags = true;                       // 資料庫有沒有 tags 欄位（沒執行 tags.sql 時為 false）
 let selTags = new Set(), pickedTags = new Set(), query = "";
@@ -619,6 +626,7 @@ const mediaUrl = path => sb.storage.from("media").getPublicUrl(path).data.public
 function zh(msg = "") {
   if (/Invalid login credentials/i.test(msg)) return "Email 或密碼錯誤";
   if (/already registered/i.test(msg)) return "這個 Email 已經註冊過了";
+  if (/banned/i.test(msg)) return "這個帳號已被管理員停權，無法登入";
   if (/Email not confirmed/i.test(msg)) return "請先到信箱點確認連結再登入";
   if (/rate limit/i.test(msg)) return "操作太頻繁，請稍後再試";
   if (/valid email|invalid format/i.test(msg)) return "Email 格式不正確";
@@ -679,7 +687,7 @@ function renderNav() {
   const nav = $("nav"); nav.replaceChildren();
   if (!sb) { $("banner").classList.add("hidden"); return; }
   if (me) {
-    nav.append(btn("發布空間", "solid", openUpload));
+    nav.append(btn("發布歸宿", "solid", openUpload));
     if (hasV6 && me.isAdmin) {
       const sh = el("button", { class: "iconbtn", type: "button", onclick: openAdmin });
       sh.innerHTML = SHIELD; sh.setAttribute("aria-label", "管理後台");
@@ -698,7 +706,7 @@ function renderNav() {
       bell.append(el("span", { class: "badge hidden", id: "badge" }));
       nav.append(bell);
     }
-    const mb = el("button", { class: "meBtn", type: "button", onclick: () => go("u/" + me.id) }, avatarEl(me.username, avUrl(me.avatar), 34));
+    const mb = el("button", { class: "meBtn", type: "button", onclick: () => { if (hasV6 && view === "profile" && prof?.self && !me.isAdmin) openClaim(); else go("u/" + me.id); } }, avatarEl(me.username, avUrl(me.avatar), 34));
     mb.setAttribute("aria-label", "我的主頁");
     nav.append(mb);
     paintBadge();
@@ -801,13 +809,26 @@ document.addEventListener("keydown", e => {
   if (!$("lb").open || gal.list.length < 2) return;
   if (e.key === "ArrowLeft") stepGal(-1); else if (e.key === "ArrowRight") stepGal(1);
 });
-let touchX = null;
-$("lbMedia").addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
-$("lbMedia").addEventListener("touchend", e => {
-  if (touchX === null || gal.list.length < 2) return;
-  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
-  if (Math.abs(dx) > 50) stepGal(dx < 0 ? 1 : -1);
+let tch = null;
+document.addEventListener("touchstart", e => {
+  if (!$("lb").open || e.touches.length !== 1 || gal.list.length < 2 || e.target.closest("video, button")) { tch = null; return; }
+  tch = { x: e.touches[0].clientX, y: e.touches[0].clientY, h: false };
 }, { passive: true });
+document.addEventListener("touchmove", e => {
+  if (!tch) return;
+  const dx = e.touches[0].clientX - tch.x, dy = e.touches[0].clientY - tch.y;
+  if (!tch.h && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) tch.h = true;
+  const m = $("lbMedia").firstElementChild;
+  if (tch.h && m) { m.style.transition = "none"; m.style.transform = `translateX(${dx * .6}px)`; }
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (!tch) return;
+  const dx = e.changedTouches[0].clientX - tch.x, dy = e.changedTouches[0].clientY - tch.y, was = tch; tch = null;
+  const m = $("lbMedia").firstElementChild;
+  if (was.h && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) stepGal(dx < 0 ? 1 : -1);
+  else if (m) { m.style.transition = ""; m.style.transform = ""; }
+}, { passive: true });
+document.addEventListener("touchcancel", () => { tch = null; const m = $("lbMedia").firstElementChild; if (m) { m.style.transition = ""; m.style.transform = ""; } });
 
 // ---------- 一則貼文 ----------
 function card(p, o = {}) {
@@ -819,7 +840,7 @@ function card(p, o = {}) {
   } else {
     if (isVideoName(first)) media.append(el("video", { src: url + "#t=0.1", muted: true, preload: "metadata", playsInline: true }));
     else {
-      const img = el("img", { loading: "lazy", alt: p.caption.slice(0, 40) || "空間照片" });
+      const img = el("img", { loading: "lazy", alt: p.caption.slice(0, 40) || "歸宿照片" });
       img.onload = img.onerror = () => img.classList.add("in");
       img.src = url;
       media.append(img);
@@ -908,7 +929,7 @@ async function deletePost(p, list, asAdmin) {
 
 async function sharePost(p) {
   const url = location.origin + location.pathname + "#p/" + p.id;
-  const text = (p.caption || "歸宿上的空間").slice(0, 60);
+  const text = (p.caption || "歸宿上的歸宿").slice(0, 60);
   if (navigator.share) {
     try { await navigator.share({ title: "歸宿｜" + p.username + " 的分享", text, url }); return; }
     catch (e) { if (e?.name === "AbortError") return; }
@@ -1057,7 +1078,7 @@ $("cinput").addEventListener("blur", () => setTimeout(hideMentions, 150));
 
 // ---------- 讀取、排序、排版 ----------
 let all = [], order = [], shown = 0, sortMode = "new";
-const PAGE = 12, EMPTY_TEXT = "還沒有人分享空間。上傳第一張照片或影片吧。";
+const PAGE = 12, EMPTY_TEXT = "還沒有人分享歸宿。上傳第一張照片或影片吧。";
 function resetWall() { $("feed").replaceChildren(); }
 function place(p) { $("feed").append(card(p)); }
 
@@ -1209,7 +1230,7 @@ function chips(box, set, onChange, max, msgEl) {
     b.setAttribute("aria-pressed", String(on));
     b.onclick = () => {
       if (on) set.delete(t.name);
-      else { if (max && set.size >= max) { const m = msgEl || $("upMsg"); m.classList.remove("ok"); m.textContent = `最多選 ${max} 個標籤`; return; } set.add(t.name); }
+      else { if (max === 1) set.clear(); else if (max && set.size >= max) { const m = msgEl || $("upMsg"); m.classList.remove("ok"); m.textContent = `最多選 ${max} 個標籤`; return; } set.add(t.name); }
       onChange();
     };
     return b;
@@ -1333,8 +1354,9 @@ let prof = null, profPosts = [], profReq = 0;
 const stat = (label, n) => el("span", {}, el("b", {}, n == null ? "–" : String(n)), label);
 
 async function fetchProfile(id) {
-  const cols = ["id", "username"]; if (hasV2) cols.push("avatar_url"); if (hasV4) cols.push("tagline", "bio"); if (hasV6) cols.push("is_admin");
+  const cols = ["id", "username"]; if (hasV2) cols.push("avatar_url"); if (hasV4) cols.push("tagline", "bio"); if (hasV6) cols.push("is_admin"); if (hasV6 && hasBan) cols.push("banned");
   const r = await sb.from("profiles").select(cols.join(",")).eq("id", id).maybeSingle();
+  if (r.error && hasBan && /banned/i.test(r.error.message)) { hasBan = false; return fetchProfile(id); }   // 還沒執行 features7.sql
   if (r.error && hasV4 && /tagline|bio/i.test(r.error.message)) { hasV4 = false; return fetchProfile(id); }   // 還沒執行 features4.sql
   if (r.error && hasV6 && /is_admin/i.test(r.error.message)) { hasV6 = false; return fetchProfile(id); }     // 還沒執行 features6.sql
   return r;
@@ -1344,12 +1366,12 @@ async function showProfile(id) {
   const req = ++profReq;
   $("pAv").replaceChildren(); $("pName").textContent = "載入中…"; $("pStats").replaceChildren(); $("pBtns").replaceChildren();
   $("pTabs").replaceChildren(); $("pFeed").replaceChildren(); $("pEmpty").classList.add("hidden");
-  $("pTag").textContent = ""; $("aboutSec").classList.add("hidden"); $("pBadge").classList.add("hidden");
+  $("pTag").textContent = ""; $("aboutSec").classList.add("hidden"); $("pBadge").classList.add("hidden"); $("pBan").classList.add("hidden");
   const r = await fetchProfile(id);
   if (req !== profReq) return;
   if (!r.data) { $("pName").textContent = "找不到這位使用者"; return; }
   const keep = prof && prof.id === id ? prof.tab : "works";
-  prof = { id: r.data.id, username: r.data.username, avatar: r.data.avatar_url || null, tagline: r.data.tagline || "", bio: r.data.bio || "", isAdmin: !!r.data.is_admin, self: !!me && me.id === id, tab: keep, posts: null, fans: null, fol: null };
+  prof = { id: r.data.id, username: r.data.username, avatar: r.data.avatar_url || null, tagline: r.data.tagline || "", bio: r.data.bio || "", isAdmin: !!r.data.is_admin, banned: !!r.data.banned, self: !!me && me.id === id, tab: keep, posts: null, fans: null, fol: null };
   if (!prof.self) prof.tab = "works";
   renderProfileHead();
   loadCounts();
@@ -1359,7 +1381,7 @@ function renderProfileHead() {
   const u = prof;
   $("pAv").replaceChildren(avatarEl(u.username, avUrl(u.avatar), 96));
   $("pName").textContent = u.username;
-  $("pBadge").classList.toggle("hidden", !u.isAdmin);
+  $("pBadge").classList.toggle("hidden", !u.isAdmin); $("pBan").classList.toggle("hidden", !u.banned);
   const tg = $("pTag"); tg.classList.toggle("empty", !u.tagline && hasV4);
   tg.textContent = !hasV4 ? "" : u.tagline || (u.self ? "還沒有個性簽名，按「編輯個人資料」寫一句" : "");
   $("aboutSec").classList.toggle("hidden", !hasV4);
@@ -1372,7 +1394,6 @@ function renderProfileHead() {
     if (hasV2 && hasV3) bx.append(btn(dmUnread ? `我的私訊（${dmUnread}）` : "我的私訊", "line", openInbox));
     if (hasV6) {
       if (me.isAdmin) bx.append(btn("管理後台", "line", openAdmin), btn("關閉管理員模式", "text", revokeAdmin));
-      else bx.append(btn("啟用管理員模式", "text", openClaim));
     }
     bx.append(btn("登出", "text", () => sb.auth.signOut()));
   } else if (hasV2) {
@@ -1383,6 +1404,7 @@ function renderProfileHead() {
   if (!u.self && hasV6) bx.append(
     btn("檢舉", "text", () => openReport({ type: "user", user_id: u.id, label: u.username })),
     btn(blockedSet.has(u.id) ? "取消封鎖" : "封鎖", "text", () => toggleBlock(u)));
+  if (me?.isAdmin && !u.self && !u.isAdmin && hasV6 && hasBan) bx.append(btn(u.banned ? "解除停權" : "停權此帳號", "text", () => toggleBan(u)));
   const tabs = $("pTabs"); tabs.replaceChildren();
   if (u.self && hasV2) {
     for (const [k, t] of [["works", "我的作品"], ["saved", "我的收藏"]]) {
@@ -1435,7 +1457,7 @@ function renderProfileList() {
   if (tab === "works") profPosts.sort(pinFirst);
   $("pFeed").replaceChildren(...profPosts.map(p => card(p, { manage: prof.self && tab === "works", pinned: tab === "works" })));
   $("pEmpty").textContent = tab === "saved" ? "還沒有收藏。看到喜歡的作品，點書籤圖示就會放在這裡。"
-    : prof.self ? "你還沒有發布作品。按右上角「發布空間」開始分享。" : "這位使用者還沒有發布作品。";
+    : prof.self ? "你還沒有發布作品。按右上角「發布歸宿」開始分享。" : "這位使用者還沒有發布作品。";
   $("pEmpty").classList.toggle("hidden", profPosts.length > 0);
 }
 
@@ -1728,6 +1750,13 @@ $("claimForm").onsubmit = async e => {
   } catch (err) { m.textContent = zh(err.message); }
   finally { $("claimSubmit").disabled = false; }
 };
+async function toggleBan(u) {
+  const to = !u.banned;
+  if (!confirm(to ? `停權 ${u.username}？\n他會被登出、無法再登入，他的貼文、留言和主頁除了管理員以外都看不到。之後可以解除停權。` : `解除 ${u.username} 的停權？`)) return;
+  const r = await sb.rpc("admin_set_ban", { target: u.id, flag: to });
+  if (r.error) return alert(zh(r.error.message));
+  u.banned = to; renderProfileHead(); toast(to ? "已停權" : "已解除停權");
+}
 async function revokeAdmin() {
   if (!confirm("關閉管理員模式？之後要再輸入密碼才能啟用。")) return;
   const r = await sb.rpc("revoke_admin");
@@ -1808,7 +1837,7 @@ function renderUsers() {
   $("adBody").replaceChildren(el("div", { class: "admeta" }, `共 ${adUsers.length} 位註冊使用者` + (q ? `，符合 ${list.length} 位` : "")),
     ...list.map(u => el("button", { type: "button", class: "conv", onclick: () => { $("adDlg").close(); go("u/" + u.id); } },
       avatarEl(u.username, null, 36),
-      el("span", { class: "col" }, el("div", { class: "nm" }, u.username, u.is_admin ? el("span", { class: "adminbadge sm" }, "管理員") : ""), el("div", { class: "sn" }, u.email || "")),
+      el("span", { class: "col" }, el("div", { class: "nm" }, u.username, u.is_admin ? el("span", { class: "adminbadge sm" }, "管理員") : "", u.banned ? el("span", { class: "adminbadge sm ban" }, "已停權") : ""), el("div", { class: "sn" }, u.email || "")),
       el("span", { class: "adstat" }, el("div", {}, "最近登入 " + (u.last_sign_in_at ? fmt(u.last_sign_in_at) : "從未")), el("div", {}, `作品 ${u.posts}　註冊 ${fmt(u.created_at)}`)))));
 }
 $("adQ").addEventListener("input", () => { if (adTab === "users") renderUsers(); });
