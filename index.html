@@ -188,7 +188,7 @@
   #lbClose { top:10px; right:10px; font-size:20px; z-index:2; }
   #lb figcaption { margin:14px 0 0; max-width:100%; font:500 17px/1.75 var(--serif); white-space:pre-wrap; }
   #lb .lbby { display:flex; justify-content:space-between; font:14px var(--sans); opacity:.75; margin-bottom:2px; }
-  #clist { max-height:48vh; overflow:auto; }
+
 
   /* ---------- 頭像、個人主頁、通知 ---------- */
   .av { --s:28px; position:relative; width:var(--s); height:var(--s); flex:none; border-radius:50%; display:inline-grid; place-items:center; background:var(--avbg,var(--moss)); color:#fff; font:700 calc(var(--s)*.44)/1 var(--serif); }
@@ -238,6 +238,33 @@
   #toast.show { opacity:1; }
   #lb .byuser { color:inherit; font:inherit; }
 
+  /* ---------- 貼文頁（點卡片進來，類似 IG／Threads）---------- */
+  .item { cursor:pointer; } .item .acts button, .item .manage button, .item .byuser, .item video { cursor:pointer; }
+  .postview { max-width:640px; margin:0 auto; }
+  .pbyrow { display:flex; align-items:center; gap:12px; padding:10px 0 14px; }
+  .pbyrow .byuser { font-size:16px; font-weight:500; gap:12px; }
+  .pbyrow .when { margin-left:auto; color:var(--muted); font-size:13px; }
+  .pcar { position:relative; border-radius:16px; overflow:hidden; background:var(--ph); }
+  .pstrip { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
+  .pstrip::-webkit-scrollbar { display:none; }
+  .pslide { flex:0 0 100%; scroll-snap-align:center; display:grid; place-items:center; }
+  .pslide img, .pslide video { display:block; width:100%; height:auto; max-height:82vh; object-fit:contain; }
+  .pslide img { cursor:zoom-in; }
+  .pnav { position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:0; background:rgba(20,22,21,.55); color:#fff; font-size:24px; line-height:1; padding:0 0 3px; }
+  .pnav.prev { left:10px; } .pnav.next { right:10px; }
+  @media (hover:none) { .pnav { display:none; } }
+  .pcount { position:absolute; top:12px; right:12px; background:rgba(20,22,21,.6); color:#fff; font-size:12px; padding:4px 10px; border-radius:99px; }
+  .pdots { display:flex; justify-content:center; gap:6px; margin-top:12px; }
+  .pdots i { width:7px; height:7px; border-radius:50%; background:var(--line); } .pdots i.on { background:var(--ink); }
+  #postTop .acts { margin-top:8px; }
+  #postTop .tags { margin:10px 0 0; }
+  .pcap { font:500 17px/1.85 var(--serif); white-space:pre-wrap; word-break:break-word; margin:12px 0 4px; }
+  #postTop .manage { margin-top:10px; }
+  .pcomments { margin-top:22px; border-top:1px solid var(--line); padding-bottom:20px; }
+  .pcomments h2 { font:500 18px var(--serif); margin:16px 0 6px; }
+  .cbar { position:sticky; bottom:0; z-index:5; background:var(--wall); padding:10px 0 14px; border-top:1px solid var(--line); }
+  .cbar .replybar { margin:0 0 8px; } .cbar .cform { margin-top:0; }
+
   /* ---------- 管理員、檢舉、封鎖、忘記密碼 ---------- */
   .forgot { margin:-8px 0 8px; } .forgot .btn { padding-left:0; font-size:14px; }
   .adminbadge { font:700 12px/1 var(--sans); letter-spacing:.08em; background:var(--ink); color:var(--wall); padding:5px 9px; border-radius:2px; align-self:center; }
@@ -261,7 +288,6 @@
   .adstat { text-align:right; font-size:12px; color:var(--muted); flex:none; line-height:1.6; }
 
   /* ---------- 留言回覆、@標註、私訊 ---------- */
-  #cdlg { width:min(92vw,520px); }
   .cmh { display:flex; align-items:center; gap:8px; }
   .cmh .byuser b { font-weight:500; margin:0; }
   .cmh time { margin:0; }
@@ -411,6 +437,27 @@
     <div class="empty hidden" id="pEmpty"></div>
   </section>
 
+  <section id="vPost" class="hidden">
+    <div class="postview">
+      <button type="button" class="btn text back" id="postBack">← 返回</button>
+      <div id="postTop"></div>
+      <section class="pcomments" id="pcomments">
+        <h2>留言</h2>
+        <div id="clist"></div>
+      </section>
+      <div class="cbar">
+        <div id="replyBar" class="replybar hidden"><span id="replyTxt"></span><button type="button" id="replyX" aria-label="取消回覆">✕</button></div>
+        <div class="cwrap">
+          <div id="mbox" class="mbox hidden" role="listbox"></div>
+          <form id="cform" class="cform">
+            <input id="cinput" placeholder="留言，輸入 @ 標註別人" maxlength="500" aria-label="留言" autocomplete="off">
+            <button class="btn solid">送出</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="foot"><button id="resetCfg" class="btn text hidden">重設連線設定</button></div>
 </main>
 
@@ -432,21 +479,6 @@
     <figcaption><span class="lbby"><span id="lbBy"></span><span id="lbCount"></span></span><span id="lbText"></span></figcaption>
   </figure>
 </dialog>
-
-<dialog id="cdlg">
-  <h2>留言</h2>
-  <div id="clist"></div>
-  <div id="replyBar" class="replybar hidden"><span id="replyTxt"></span><button type="button" id="replyX" aria-label="取消回覆">✕</button></div>
-  <div class="cwrap">
-    <div id="mbox" class="mbox hidden" role="listbox"></div>
-    <form id="cform" class="cform">
-      <input id="cinput" placeholder="留言，輸入 @ 標註別人" maxlength="500" aria-label="留言" autocomplete="off">
-      <button class="btn solid">送出</button>
-    </form>
-  </div>
-  <div class="dlgbtns"><button type="button" class="btn text" id="cclose">關閉</button></div>
-</dialog>
-
 <dialog id="authDlg">
   <form id="authForm" method="dialog">
     <h2 id="authTitle">登入</h2>
@@ -839,10 +871,7 @@ $("lbPrev").onclick = () => stepGal(-1);
 $("lbNext").onclick = () => stepGal(1);
 $("lbClose").onclick = () => $("lb").close();
 $("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").close(); });
-$("lb").addEventListener("close", () => {
-  $("lbMedia").replaceChildren();
-  if (/^#\/?p\//.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/");   // 分享連結看完後，網址回到首頁
-});
+$("lb").addEventListener("close", () => $("lbMedia").replaceChildren());
 document.addEventListener("keydown", e => {
   if (!$("lb").open || gal.list.length < 2) return;
   if (e.key === "ArrowLeft") stepGal(-1); else if (e.key === "ArrowRight") stepGal(1);
@@ -869,28 +898,7 @@ document.addEventListener("touchend", e => {
 document.addEventListener("touchcancel", () => { tch = null; const m = $("lbMedia").firstElementChild; if (m) { m.style.transition = ""; m.style.transform = ""; } });
 
 // ---------- 一則貼文 ----------
-function card(p, o = {}) {
-  const list = mediaList(p), multi = list.length > 1, first = list[0], url = mediaUrl(first);
-  const single = !multi && isVideoName(first);   // 只有一支影片：直接在卡片裡播放
-  const media = el("div", { class: "media" + (single ? " vid" : isVideoName(first) ? " mv" : "") });
-  if (single) {
-    media.append(el("video", { src: url, controls: true, preload: "metadata", playsInline: true }));
-  } else {
-    if (isVideoName(first)) media.append(el("video", { src: url + "#t=0.1", muted: true, preload: "metadata", playsInline: true }));
-    else {
-      const img = el("img", { loading: "lazy", alt: p.caption.slice(0, 40) || "歸宿照片" });
-      img.onload = img.onerror = () => img.classList.add("in");
-      img.src = url;
-      media.append(img);
-    }
-    media.tabIndex = 0; media.setAttribute("role", "button"); media.setAttribute("aria-label", multi ? "查看全部 " + list.length + " 項" : "放大查看");
-    media.onclick = () => openGallery(p, 0);
-    media.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGallery(p, 0); } };
-  }
-  if (multi) media.append(el("span", { class: "count" }, "共 " + list.length + " 項"));
-  if (o.pinned && p.pinned_at) media.append(el("span", { class: "tag" }, "置頂"));
-  if (o.rank) media.append(el("span", { class: "tag" }, "第" + "一二三四五六七八九十"[o.rank - 1] + "名"));
-
+function buildActs(p, onComment) {
   const heart = el("button", { class: "heart" });
   const setHeart = () => {
     heart.className = "heart" + (p.liked ? " on" : "");
@@ -912,7 +920,7 @@ function card(p, o = {}) {
   const cbtn = el("button", { class: "cbtn" });
   const setC = () => { cbtn.innerHTML = CHAT; cbtn.append(String(p.comments)); cbtn.setAttribute("aria-label", "查看留言，目前 " + p.comments); };
   setC();
-  cbtn.onclick = () => openComments(p, setC);
+  cbtn.onclick = onComment;
 
   const acts = el("div", { class: "acts" }, heart, cbtn);
   if (hasV2) {
@@ -935,6 +943,31 @@ function card(p, o = {}) {
   sh.innerHTML = SHARE; sh.setAttribute("aria-label", "分享");
   if (!hasV2) sh.style.marginLeft = "auto";
   acts.append(sh);
+  return { acts, setC };
+}
+function card(p, o = {}) {
+  const list = mediaList(p), multi = list.length > 1, first = list[0], url = mediaUrl(first);
+  const single = !multi && isVideoName(first);   // 只有一支影片：直接在卡片裡播放
+  const media = el("div", { class: "media" + (single ? " vid" : isVideoName(first) ? " mv" : "") });
+  if (single) {
+    media.append(el("video", { src: url, controls: true, preload: "metadata", playsInline: true }));
+  } else {
+    if (isVideoName(first)) media.append(el("video", { src: url + "#t=0.1", muted: true, preload: "metadata", playsInline: true }));
+    else {
+      const img = el("img", { loading: "lazy", alt: p.caption.slice(0, 40) || "歸宿照片" });
+      img.onload = img.onerror = () => img.classList.add("in");
+      img.src = url;
+      media.append(img);
+    }
+    media.tabIndex = 0; media.setAttribute("role", "button"); media.setAttribute("aria-label", multi ? "查看全部 " + list.length + " 項" : "查看貼文");
+    media.onclick = () => go("p/" + p.id);
+    media.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go("p/" + p.id); } };
+  }
+  if (multi) media.append(el("span", { class: "count" }, "共 " + list.length + " 項"));
+  if (o.pinned && p.pinned_at) media.append(el("span", { class: "tag" }, "置頂"));
+  if (o.rank) media.append(el("span", { class: "tag" }, "第" + "一二三四五六七八九十"[o.rank - 1] + "名"));
+
+  const { acts } = buildActs(p, () => { postOpts = { toComments: true }; go("p/" + p.id); });
 
   const info = el("div", { class: "info" },
     el("div", { class: "by" },
@@ -951,7 +984,9 @@ function card(p, o = {}) {
   } else if (me?.isAdmin && p.user_id !== me.id) {
     info.append(el("div", { class: "manage adm" }, btn("管理員刪除", "text", () => deletePost(p, list, true))));
   }
-  return el("article", { class: "item" }, media, info);
+  const art = el("article", { class: "item" }, media, info);
+  art.addEventListener("click", e => { if (!e.composedPath().some(n => n instanceof Element && n.matches("button, a, video, input, textarea, .media"))) go("p/" + p.id); });   // 用 composedPath，按愛心後圖示被換掉也不會誤開貼文
+  return art;
 }
 
 async function deletePost(p, list, asAdmin) {
@@ -963,6 +998,7 @@ async function deletePost(p, list, asAdmin) {
   all = all.filter(x => x.id !== p.id); hot = hot.filter(x => x.id !== p.id); profPosts = profPosts.filter(x => x.id !== p.id);
   if (view === "profile" && prof) { renderProfileList(); loadCounts(); }
   render(); toast("已刪除");
+  if (view === "post") go("/");
 }
 
 async function sharePost(p) {
@@ -986,7 +1022,7 @@ function mentionize(text) {
   for (const m of text.matchAll(MENTION)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const id = known.get(m[1].toLowerCase());
-    out.push(el("span", { class: "mention" + (id ? " link" : ""), ...(id ? { onclick: () => { $("cdlg").close(); go("u/" + id); } } : {}) }, m[0]));
+    out.push(el("span", { class: "mention" + (id ? " link" : ""), ...(id ? { onclick: () => go("u/" + id) } : {}) }, m[0]));
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
@@ -995,12 +1031,12 @@ function mentionize(text) {
 function commentEl(c) {
   const mine = me && c.user_id === me.id;
   const head = el("div", { class: "cmh" },
-    el("button", { class: "byuser", type: "button", onclick: () => { $("cdlg").close(); go("u/" + c.user_id); } }, avatarEl(c.username, avUrl(c.avatar), 22, c.user_id), el("b", {}, c.username)),
+    el("button", { class: "byuser", type: "button", onclick: () => go("u/" + c.user_id) }, avatarEl(c.username, avUrl(c.avatar), 22, c.user_id), el("b", {}, c.username)),
     el("time", {}, fmt(c.created_at)));
   const acts = el("div", { class: "cma" },
     hasV3 ? btn("回覆", "text", () => startReply(c)) : "",
     (mine || me?.isAdmin) ? btn(mine ? "刪除" : "管理員刪除", "text", () => delComment(c)) : "",
-    (hasV6 && !mine) ? btn("檢舉", "text", () => { $("cdlg").close(); openReport({ type: "comment", user_id: c.user_id, post_id: curPost.p.id, comment_id: c.id, label: c.username + " 的留言" }); }) : "");
+    (hasV6 && !mine) ? btn("檢舉", "text", () => openReport({ type: "comment", user_id: c.user_id, post_id: curPost.p.id, comment_id: c.id, label: c.username + " 的留言" })) : "");
   const n = el("div", { class: "cm" + (c.isReply ? " reply" : "") }, head, el("div", { class: "cmt" }, mentionize(c.text)), acts);
   n.dataset.cid = c.id;
   return n;
@@ -1043,16 +1079,6 @@ async function loadComments(focusId) {
     else toast("找不到這則留言，可能已經刪除");
   }
 }
-async function openComments(p, onChange, focusId) {
-  curPost = { p, onChange };
-  clearReply(); hideMentions();
-  $("clist").replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
-  $("cinput").value = "";
-  $("cinput").placeholder = hasV3 ? "留言，輸入 @ 標註別人" : "留下留言";
-  $("cdlg").showModal();
-  await loadComments(focusId);
-  $("cinput").placeholder = hasV3 ? "留言，輸入 @ 標註別人" : "留下留言";
-}
 async function delComment(c) {
   if (!confirm("確定刪除這則留言？對它的回覆也會一起刪除。")) return;
   const r = await sb.from("comments").delete().eq("id", c.id).select("id");
@@ -1060,11 +1086,9 @@ async function delComment(c) {
   if (!r.data?.length) return alert("刪除失敗");
   clearReply(); await loadComments();
 }
-$("cclose").onclick = () => $("cdlg").close();
-$("cdlg").addEventListener("close", () => { clearReply(); hideMentions(); });
 $("cform").onsubmit = async e => {
   e.preventDefault();
-  if (!me) { $("cdlg").close(); return openAuth("login"); }
+  if (!me) return openAuth("login");
   const text = $("cinput").value.trim(); if (!text || !curPost) return;
   const row = { post_id: curPost.p.id, text };
   if (replyTo && hasV3) row.parent_id = replyTo.id;
@@ -1363,28 +1387,92 @@ $("upForm").onsubmit = async e => {
 };
 
 // ---------- 換頁（用網址 # 後面的字：#u/某人 = 主頁，#p/12 = 分享的貼文）----------
+let homeY = 0;
 function showView(name) {
-  if (view !== name) { view = name; window.scrollTo(0, 0); if (name === "home" && all.length) render(); }   // 回首頁時重畫，愛心和收藏狀態才會跟主頁一致
+  if (view !== name) {
+    if (view === "home") homeY = window.scrollY;
+    view = name;
+    if (name === "home" && all.length) render();   // 回首頁時重畫，愛心和收藏狀態才會跟主頁一致
+    const y = name === "home" ? homeY : 0;         // 從貼文頁回來，回到剛剛看的位置
+    window.scrollTo(0, y); if (y) setTimeout(() => window.scrollTo(0, y), 150);
+  }
   $("vHome").classList.toggle("hidden", name !== "home");
   $("vProfile").classList.toggle("hidden", name !== "profile");
+  $("vPost").classList.toggle("hidden", name !== "post");
+}
+let lastD = -1, curD = 0;   // 記住目前是第幾層，「返回」才知道要回上一頁還是回首頁
+function stampDepth() {
+  let d = history.state && history.state.d;
+  if (d == null) { d = lastD + 1; try { history.replaceState({ d }, ""); } catch {} }
+  lastD = curD = d;
 }
 function route() {
   if (!sb) return;
+  stampDepth();
   const h = location.hash.replace(/^#\/?/, ""); let m;
   if ((m = h.match(/^u\/([0-9a-f-]{36})$/i))) return showProfile(m[1]);
+  if ((m = h.match(/^p\/(\d+)$/))) return showPost(+m[1]);
   showView("home");
-  if ((m = h.match(/^p\/(\d+)$/))) openPostById(+m[1]);
 }
 window.addEventListener("hashchange", route);
 $("pBack").onclick = () => go("/");
 
-async function openPostById(id, what, focusId) {
+let postReq = 0, postOpts = null;
+function openPostById(id, what, focusId) { postOpts = { toComments: what === "comments", focusId }; go("p/" + id); }
+$("postBack").onclick = () => { if (curD > 0) history.back(); else go("/"); };
+
+async function showPost(id) {
+  const my = ++postReq, opts = postOpts; postOpts = null;
+  showView("post");
   let p = all.find(x => x.id === id) || profPosts.find(x => x.id === id);
-  if (!p) { const r = await selectPosts(q => q.eq("id", id)); p = r.data?.[0]; }
-  if (!p) return toast("找不到這則貼文，可能已經刪除");
-  if (what === "comments") return openComments(p, () => {}, focusId);
-  if ($("lb").open) $("lb").close();
-  openGallery(p, 0);
+  if (!p) { $("postTop").replaceChildren(el("div", { class: "cm muted" }, "載入中…")); $("clist").replaceChildren(); const r = await selectPosts(q => q.eq("id", id)); p = r.data?.[0]; }
+  if (my !== postReq) return;
+  if (!p) { toast("找不到這則貼文，可能已經刪除"); return go("/"); }
+  curPost = { p, onChange: () => {} };
+  clearReply(); hideMentions(); $("cinput").value = "";
+  $("cinput").placeholder = !me ? "登入後可以留言" : hasV3 ? "留言，輸入 @ 標註別人" : "留下留言";
+  renderPost();
+  $("clist").replaceChildren(el("div", { class: "cm muted" }, "載入中…"));
+  await loadComments(opts?.focusId);
+  if (my === postReq && opts?.toComments && !opts.focusId) $("pcomments").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderPost() {
+  const p = curPost.p, list = mediaList(p), many = list.length > 1, own = !!(me && p.user_id === me.id);
+  const by = el("div", { class: "pbyrow" },
+    el("button", { class: "byuser", type: "button", onclick: () => go("u/" + p.user_id) }, avatarEl(p.username, avUrl(p.avatar), 40, p.user_id), el("span", { class: "name" }, p.username)),
+    el("span", { class: "when" }, fmt(p.created_at)));
+  const strip = el("div", { class: "pstrip" }, list.map((f, i) => {
+    const u = mediaUrl(f);
+    return el("div", { class: "pslide" }, isVideoName(f)
+      ? el("video", { src: u, controls: true, playsInline: true, preload: "metadata" })
+      : el("img", { src: u, alt: p.caption.slice(0, 40) || "歸宿照片", loading: i ? "lazy" : "eager", onclick: () => openGallery(p, i) }));
+  }));
+  const car = el("div", { class: "pcar" }, strip);
+  const kids = [by, car];
+  if (many) {
+    const count = el("span", { class: "pcount" }, `1 / ${list.length}`), dots = el("div", { class: "pdots" }, list.map((_, i) => el("i", { class: i ? "" : "on" })));
+    const prev = el("button", { type: "button", class: "pnav prev", "aria-label": "上一張", onclick: () => strip.scrollBy({ left: -strip.clientWidth, behavior: "smooth" }) }, "‹");
+    const next = el("button", { type: "button", class: "pnav next", "aria-label": "下一張", onclick: () => strip.scrollBy({ left: strip.clientWidth, behavior: "smooth" }) }, "›");
+    car.append(count, prev, next);
+    strip.addEventListener("scroll", () => {
+      const i = Math.round(strip.scrollLeft / strip.clientWidth);
+      count.textContent = `${i + 1} / ${list.length}`; [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+      prev.classList.toggle("hidden", i === 0); next.classList.toggle("hidden", i === list.length - 1);
+    }, { passive: true });
+    prev.classList.add("hidden");
+    kids.push(dots);
+  }
+  const { acts, setC } = buildActs(p, () => $("pcomments").scrollIntoView({ behavior: "smooth", block: "start" }));
+  curPost.onChange = setC;
+  kids.push(acts);
+  if (p.tags?.length) kids.push(el("div", { class: "tags" }, p.tags.map(t => el("span", { class: "tg sm " + tagColor(t) }, t))));
+  if (p.caption) kids.push(el("p", { class: "pcap" }, p.caption));
+  if (own) kids.push(el("div", { class: "manage" }, btn("編輯", "text", () => openEdit(p)), btn("刪除", "text", () => deletePost(p, list))));
+  else if (me?.isAdmin) kids.push(el("div", { class: "manage adm" }, btn("管理員刪除", "text", () => deletePost(p, list, true)),
+    hasV6 ? btn("檢舉", "text", () => openReport({ type: "post", user_id: p.user_id, post_id: p.id, label: p.username + " 的貼文" })) : ""));
+  else if (hasV6) kids.push(el("div", { class: "manage" }, btn("檢舉", "text", () => openReport({ type: "post", user_id: p.user_id, post_id: p.id, label: p.username + " 的貼文" }))));
+  $("postTop").replaceChildren(...kids);
 }
 
 // ---------- 個人主頁 ----------
@@ -1596,7 +1684,7 @@ $("epForm").onsubmit = async e => {
     const r = await sb.from("posts").update(patch).eq("id", editing.id).select("id");
     if (r.error || !r.data?.length) throw r.error || new Error("儲存失敗");
     editing.caption = caption; if (hasTags) editing.tags = [...editTags];
-    $("epDlg").close(); renderProfileList(); toast("已儲存");
+    $("epDlg").close(); if (prof) renderProfileList(); if (view === "post") renderPost(); toast("已儲存");
   } catch (err) { m.textContent = zh(err.message); }
   finally { $("epSubmit").disabled = false; }
 };
